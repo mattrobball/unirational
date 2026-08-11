@@ -16,6 +16,13 @@ packets are indexed one-per-record in `notebook_build/manifest.json` (the
 per-artifact crosswalk, parity-checked by `scripts/check_manifest_parity.py`);
 this document is not an event-by-event log.
 
+> **Citation-drift correction (2026-08-11, `DUNCAN_IMPORTS_REVIEW`).** Duncan
+> numbers cited in this file ([E56] status entry, § External documents) are from
+> an EARLIER draft; in the current `duncan_higher_obstruction_20260805.tex`:
+> "Thm 3.10" = `thm:fabulous` 3.8, "Prop 3.12" = `prop:rcc` 3.9, "Prop 3.24" =
+> `prop:rcc_total` 4.11, "Thm 4.2" = `thm:pairs` 4.1, "Def 6.3" =
+> `def:stratified_tower` 4.14, "Lemma 6.4" = `lem:...propagate` 4.15. **Cite BY LABEL.**
+
 **Coverage contract.** Complete at canonical route-family level as of the
 stated parent head. Machine-parity coverage applies to `goal_runs_after_*`
 run directories and direct `certificates/*` packets (structural checks plus
@@ -4717,6 +4724,59 @@ anchor — cite each individually as `[E21a]`/`[E21b]`, not bare "E21" or "J".
   independently.*
 
 ---
+
+
+### `DUNCAN_IMPORTS_REVIEW` (08-11, `goal_runs_20260811/`) — the two Duncan imports, reviewed
+
+Exit: `DUNCAN-IMPORTS-REVIEWED-SOUND` (both imports reviewed sound; TZ pin `TZ-CHI-PI-PIN-PARTIAL`).
+
+**No headline claim.** Problem E remains OPEN. What changes is a grade, not a
+verdict: `thm:pairs` and `prop:rcc_total` were graded *"import candidates
+pending our own proof review"*; that review is now done and both are
+**REVIEWED-SOUND**. No gap was found, so nothing is demoted — `(F2)` on `Z⁺`
+and Theorem E of the corner packet stand, and the label on them moves from
+EXTERNAL-UNVERIFIED to **IMPORT-REVIEWED (in-repo, analytic)**.
+
+1. **`thm:pairs` 4.1 turns on one fact.** A non-cyclic abelian group has no
+   faithful character, so on every component `B` of the path joining
+   `D̃_i ∩ Φ` to `D̃_j ∩ Φ` inside the fibre tree, the subgroup `ker ψ_B` acting
+   trivially on `B` is non-trivial and `B ⊆ W_nt` (tex 802–803). The converse
+   is the coprime weighted blowup: `lem:number_theory` 4.4 produces coprime
+   `a,b > 0` with `χ_1^bχ_2^{-a}` injective, the ray `(a,b)` is forced into the
+   normal fan of the Newton polyhedron, and `E_{(a,b)}` is free off its two
+   nodes, severing `Φ ∩ W_nt` (tex 880–884). Both re-derived and
+   machine-checked here.
+2. **`prop:rcc_total` 4.11's load-bearing move** is not Serre or Tsen — those
+   are clean — but the requirement that the rational curve `C ⊆ D_I` **meet**
+   the good open set, which is exactly what makes the geometric generic fibre of
+   `Z_C → P¹` a tree of rational curves. The tex includes that clause. The
+   Serre step is also correct when the edge is *inverted*: the two components
+   swap, but their unique node is fixed.
+3. **Three usage conditions**, recorded for whoever cites these next: the
+   convention `G_{D_i} ≠ 1` must hold for **both** divisors of a corner; the RCC
+   conclusion is about `T_I^†` (dominating components only), not `T_I`; and on a
+   resolution of `Pᴺ`, rationality of `D_I` comes from `def:stratified_tower`
+   4.14 + `lem:rational_strata_propagate` 4.15 (packaged as `cor:pn_resolved`
+   4.16), **not** from `lem:linear_strata` 4.10.
+4. **Citation drift closed.** Numbering recomputed from the tex (31 labels, 0
+   mismatches); all eight numbers at `NOTEBOOK.md:6459–6467` confirmed. Three
+   ≤ 6-line banners inserted (`NOTEBOOK.md:19–24`,
+   `theory/FIX_I_bcomplex.md:243–248`, `theory/FIX_T_gate.md:272–277`) mapping
+   old-draft numbers to labels. Cite by label.
+5. **TZ pin for `V14_MAP_DICHOTOMY` Theorem B: `TZ-CHI-PI-PIN-PARTIAL`.**
+   `χ_Π` is TZ (3.3), p. 7, attributed to [Kuz04, Rem. 2.19]; TZ puts **no**
+   genericity on `Π`, so the packet's "general `L`-rational hyperplane" is the
+   conservative reading and is fine over the infinite `L`. **Not** flagged for
+   analyticity — the paper has no Hodge/transcendental/monodromy step anywhere,
+   and TZ Remark 3.1 says the proof is linear algebra. Two real items: TZ's
+   declared field is *algebraically closed* char 0 (p. 1), so the non-closed-field
+   use is ours; and TZ's own Remark 3.2 (p. 8, [Bea00, Thm 8.2]) shows that over
+   a nonclosed field "is Pfaffian" is a condition — so Theorem B's real
+   hypothesis is the existence of an **`L`-rational regular net `f`**, which the
+   packet should state. [Kuz04] is not ingested.
+
+Machine: `python3 scripts/chk{0,1,2,3,4}_*.py` → 5/5 PASS, 0 failures
+(exhaustive finite arithmetic, no prime reduction, no floating point).
 
 ## External sessions
 
