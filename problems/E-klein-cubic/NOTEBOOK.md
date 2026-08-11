@@ -52,7 +52,7 @@ disclosed boundary, not a coverage claim.
 
 Core manifest last rebuilt: 2026-08-03. Research supplement last updated:
 2026-08-10. Headline status: **OPEN**.
-Snapshot metadata — notebook parent head: `770ecbc0f5b6f66b57670e3873fa62ecee0725c1` (2026-08-11; the
+Snapshot metadata — notebook parent head: `9506fe4ff652ba92bce6c21ae13a85f4f37e3d99` (2026-08-11; the
 repository state this revision was authored against — a file cannot carry its
 own commit hash, so the committing revision is always `git log -1 --
 problems/E-klein-cubic/NOTEBOOK.md`). `scripts/check_manifest_parity.py`
@@ -7598,7 +7598,7 @@ than asserted.
 
 `scripts/check_manifest_parity.py` passes. The packet is on
 `agent/residuals-campaign-20260811`. This notebook revision was authored
-against parent head `770ecbc0f5b6f66b57670e3873fa62ecee0725c1`.
+against parent head `9506fe4ff652ba92bce6c21ae13a85f4f37e3d99`.
 
 # Notebook supplement — 2026-08-11: the residuals campaign — `RESIDUALS-PARTIAL`. `R1` refuted at its unlock, `R2` narrowed, `R3` witnessed
 
