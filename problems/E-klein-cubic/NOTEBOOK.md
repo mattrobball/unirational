@@ -4718,6 +4718,47 @@ anchor — cite each individually as `[E21a]`/`[E21b]`, not bare "E21" or "J".
 
 ---
 
+
+### `V14MAP_DEGREE345_REPLAY` (08-11, `goal_runs_20260811/`) — degrees 3–5, both slots
+
+**No headline claim.** Problem E remains OPEN.
+
+Discharges `V14MAP-DEGREE-3-4-5-IMPORT-UNREPLAYED`: the parent packet's
+degree-3/4/5 exclusion was an import, run at one prime and on one of the two
+5-dimensional targets. Now: **`d = 1..5`, both slots, three primes (397, 199,
+661), exact multiplicities.** No `G`-equivariant rational map `V₁₄ ⇢ X` is
+given by forms of degree ≤ 5 — on either target, so also for the `α`-twisted
+one.
+
+Four things worth carrying forward:
+
+1. **The two 5-slots cannot be separated by any `Sym^d(M)`.** `χ_{10'}` is
+   rational and the slots are conjugate, so
+   `dim Hom_G(Sym^d M*, 5) = dim Hom_G(Sym^d M*, 5̄)` for every `d`
+   (`0,1,2,7,18` for `d = 1..5`). They *are* separated **on `V₁₄`**:
+   `n'(A) = 0,0,1,2,3` against `n'(A^dual) = 0,1,0,2,3`. At `d = 2` every
+   `A`-covariant dies on `V₁₄` and the `A^dual` one does not; at `d = 3` it
+   reverses. A single-slot sweep could not have settled this.
+2. **The kernel is pinned, not sampled.** `{F : F|_{V₁₄} = 0}` is exhibited by
+   constructing exactly the right number of independent covariants whose seeds
+   are (restricted Plücker quadric)×(monomial) — the ideal is `G`-stable, so the
+   group average stays in it. The evaluation rank supplies the matching upper
+   bound. No density assumption anywhere.
+3. **The landing exclusion is closed-field, not `F_p`.** For `d = 4, 5` the
+   conditions `Pf(F_c(y)) = 0` are cubic forms in the `n' = 2, 3` surviving
+   coordinates and they span *all* cubic forms, so the ideal contains every
+   `c_i³` and the zero locus over `F̄_p` is empty.
+4. **Any explicit `Φ` needs degree ≥ 6.** With `Pic(V₁₄) = ℤ·H` and the sealed
+   (non-constructive) Theorem B, the smallest possible linear system realizing
+   `Φ` now lies in `|dH|`, `d ≥ 6`. Equivariant maps `V₁₄ ⇢ P⁴` are plentiful
+   from degree 2–3 on; the cubic is what they miss.
+
+Machine: `python3 verifier.py 397 199 661` → `V14MAP-DEGREE345-VERIFIER:
+ALLGREEN`, 95 CHECK lines, 0 failures, ~38 s. Exact character arithmetic for the
+multiplicities; equivariant Koszul complex for the Hilbert function of `V₁₄`,
+cross-checked in Macaulay2 (`codim 6, dim 4, degree 14, HF 1,10,40,105,219,396`).
+> Exit: `V14MAP-DEGREE-3-4-5-REPLAYED`.
+
 ## External sessions
 
 **External documents.** `external_docs/duncan_higher_obstruction_20260805.tex`
