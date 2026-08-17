@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 pgv = (ROOT / "V14Formalization/ProjectiveGVariety.lean").read_text()
 defs = (ROOT / "V14Formalization/Definitions.lean").read_text()
 head = (ROOT / "V14Formalization/FaithfulHeadline.lean").read_text()
+stmt = (ROOT / "V14Formalization/HeadlineStatement.lean").read_text()
+head_vocab = head + "\n" + stmt
 proj = (ROOT / "V14Formalization/SchemeProjectiveAction.lean").read_text()
 
 errors = []
@@ -39,9 +41,10 @@ expect("noEquivariantRationalMap_projectiveGVariety" in head,
        "headline must be restated on ProjectiveGVariety")
 expect("ProjectiveGVariety.ofFaithfulRep" in head and "ProjectiveGVariety.v14" in head,
        "headline must compare ofFaithfulRep to v14")
-expect("PlusMinusCoords.ofRep" in head and "exists_plus_minus_projective_bases" in head,
+expect("PlusMinusCoords.ofRep" in head_vocab
+       and "exists_plus_minus_projective_bases" in head_vocab,
        "bases must be chosen internally from nondegeneracy")
-expect("not_degenerates" in head,
+expect("not_degenerates" in head_vocab,
        "nondegeneracy must be derived, not assumed on the public type")
 
 # Public headlines take only a faithful representation (no Basis binders).
@@ -70,7 +73,7 @@ for thm in ("noEquivariantRationalMap_from_ambient",
 # Chart path: nondegeneracy → existence → numbered plus/minus ambient.
 ofrep = re.search(
     r"def PlusMinusCoords\.ofRep\b.*?:=\n(?:.*\n){0,8}",
-    head, re.S)
+    head_vocab, re.S)
 expect(ofrep is not None, "missing PlusMinusCoords.ofRep")
 if ofrep:
     body = ofrep.group(0)
@@ -79,13 +82,13 @@ if ofrep:
     expect("not_degenerates" in body,
            "ofRep must use proved nondegeneracy, not assume it")
 
-expect("abbrev ambientOf" in head and "ambientFor" in head
-       and "plusMinusAmbientBasis" in head,
+expect("abbrev ambientOf" in head_vocab and "ambientFor" in head_vocab
+       and "plusMinusAmbientBasis" in head_vocab,
        "source must be the existing numbered plus/minus ambient")
-expect("ofLinearRep" in head and "plusMinusAmbientBasis" in head,
+expect("ofLinearRep" in head_vocab and "plusMinusAmbientBasis" in head_vocab,
        "ofFaithfulRep must be numbered Proj via plusMinusAmbientBasis")
-expect("homogeneousSubmodule" not in head
-       and "Sym (" not in head and "symmetricAlgebra" not in head,
+expect("homogeneousSubmodule" not in head_vocab
+       and "Sym (" not in head_vocab and "symmetricAlgebra" not in head_vocab,
        "must not invent a basis-free Proj of V")
 
 pub = re.search(
@@ -164,5 +167,31 @@ if errors:
     sys.exit(1)
 print("OK: ProjectiveGVariety is a Mathlib closed subscheme of Proj with a G-action")
 print("OK: SmoothProjectiveGVariety remains the linear-algebra point model")
+cfg = ROOT / "comparator.json"
+expect(cfg.is_file(), "missing comparator.json")
+if cfg.is_file():
+    import json
+    data = json.loads(cfg.read_text())
+    expect(data.get("challenge_module") == "V14Challenge",
+           "comparator challenge_module must be V14Challenge")
+    expect(data.get("solution_module") == "V14Solution",
+           "comparator solution_module must be V14Solution")
+    names = data.get("theorem_names") or []
+    expect("V14Formalization.Comparator.noEquivariantRationalMap_from_ambient" in names,
+           "comparator must name the public ambient theorem")
+    expect(set(data.get("permitted_axioms") or [])
+           == {"propext", "Quot.sound", "Classical.choice"},
+           "comparator permitted axioms must be the three standard ones")
+chal = (ROOT / "V14Challenge.lean").read_text()
+sol = (ROOT / "V14Solution.lean").read_text()
+expect("import V14Formalization.HeadlineStatement" in chal
+       and "import V14Formalization.FaithfulHeadline" not in chal,
+       "challenge must not import the proof module")
+expect("import V14Formalization.FaithfulHeadline" in sol,
+       "solution must apply the shipped headline")
+expect("sorry" in chal and "sorry" not in sol,
+       "challenge is the sorried statement; solution is the proof")
+
 print("OK: headline is stated for ProjectiveGVariety.ofFaithfulRep → v14")
 print("OK: public type is a faithful representation alone")
+print("OK: comparator is installed for the public no-map theorem")
