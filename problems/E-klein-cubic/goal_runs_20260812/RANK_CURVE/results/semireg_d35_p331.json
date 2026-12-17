@@ -1,0 +1,65 @@
+{
+ "HF4_domain_lb": 40330,
+ "K": 37,
+ "N4": 91390,
+ "Nz": 8200,
+ "P3": 1380,
+ "block_37x": {
+  "N": 5550,
+  "full": true,
+  "n_gens": 150,
+  "rank": 5550,
+  "seconds": 432.7069408893585
+ },
+ "d": 35,
+ "domain_ub": 51060,
+ "largest_independent_subset": 8000,
+ "largest_seed": 80061640,
+ "mode": "restricted_cubics + product evaluation rank",
+ "n_products": 51060,
+ "no_dependency_found": true,
+ "note": "A full-rank N x N evaluation sketch of N random products certifies those N products are independent in Sym^4. A rank drop on a random subset proves the 51060 products are dependent (not a free spanning of the degree-4 piece). Semi-regularity at c-degree 4 would mean all 51060 products are independent. Groebner at c-degree 5 is numerically possible iff the Macaulay matrix at degree 5 can fill Sym^5 (703*1380 = 970140 > 749398); a degree-4 dependency already means the system is not semi-regular, so termination at 5 is not predicted.",
+ "npts_cubics": 0,
+ "p": 331,
+ "probes": [
+  {
+   "N": 2000,
+   "full": true,
+   "rank": 2000,
+   "rss_gb": 1.459109888,
+   "seconds": 35.580044984817505,
+   "seed": 20019640,
+   "tag": "subset_N2000"
+  },
+  {
+   "N": 4000,
+   "full": true,
+   "rank": 4000,
+   "rss_gb": 2.429059072,
+   "seconds": 141.11124300956726,
+   "seed": 40033640,
+   "tag": "subset_N4000"
+  },
+  {
+   "N": 6000,
+   "full": true,
+   "rank": 6000,
+   "rss_gb": 3.196895232,
+   "seconds": 400.97673892974854,
+   "seed": 60047640,
+   "tag": "subset_N6000"
+  },
+  {
+   "N": 8000,
+   "full": true,
+   "rank": 8000,
+   "rss_gb": 4.769857536,
+   "seconds": 943.5606510639191,
+   "seed": 80061640,
+   "tag": "subset_N8000"
+  }
+ ],
+ "rss_gb": 4.769857536,
+ "seconds": 1993.9871051311493,
+ "verdict": "UNFALSIFIED_AT_SCALE"
+}

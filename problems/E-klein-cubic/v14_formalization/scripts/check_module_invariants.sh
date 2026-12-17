@@ -27,9 +27,7 @@
 # SINGLE SOURCE OF TRUTH (2026-08-20). `comparator.json` is parsed once, here,
 # and the target list, permitted-axiom list and the two module names are passed
 # to the Lean scripts as arguments. Nothing downstream hardcodes a theorem name.
-# The only list that lives in this file is `CANARIES`: theorems that are NOT
-# Comparator targets but are still published and still kept identical on both
-# sides. Checking them is strictly stronger than what Comparator will run.
+# The only lists that live in this file are `CANARIES` and `AXIOM_ONLY` below.
 #
 # Exit 0 iff all four pass.
 set -u
@@ -38,14 +36,26 @@ fail=0
 
 # ---------------------------------------------------------------- the sources
 
-# Theorems that are published and kept identical on both sides but are not
-# Comparator targets. They would drag the coordinate machinery into the trusted
-# base, so `comparator.json` does not name them; this gate checks them anyway.
-CANARIES=(
-  V14Formalization.Comparator.noEquivariantRationalMap_projectiveSpaceOfRep
-  V14Formalization.Comparator.noEquivariantRationalMap_from_ambient
-  V14Formalization.Comparator.noEquivariantRationalMap_projectiveGVariety
+# Theorems that are NOT Comparator targets but are still stated in BOTH the
+# challenge and the solution environments; steps 3 and 4 check them exactly as
+# they check the targets. Since 2026-08-21 the challenge is a Mathlib-only
+# `stan_boundary` emission of the single target's trusted base, and no such
+# theorem exists: the list is empty on purpose, not forgotten.
+CANARIES=()
+
+# The three `V14SchemeModel.k`-specific theorems, formerly the Comparator
+# surface. They left the challenge/solution pair on 2026-08-21 — stating them
+# needs `V14SchemeModel.k` and the coordinate machinery, which a Mathlib-only
+# challenge cannot carry — so steps 3 and 4 cannot see them. They are NOT
+# dropped from auditing: step 2 still checks their axiom sets, against
+# `AXIOM_ONLY_IMPORT`, the module that publishes them (`AxiomAudit` prints
+# them as well).
+AXIOM_ONLY=(
+  V14Formalization.SchemeGeometry.noEquivariantRationalMap_projectiveSpaceOfRep
+  V14Formalization.SchemeGeometry.noEquivariantRationalMap_from_ambient
+  V14Formalization.SchemeGeometry.noEquivariantRationalMap_projectiveGVariety
 )
+AXIOM_ONLY_IMPORT=V14Formalization.FaithfulHeadline
 
 cfg=$(python3 - comparator.json <<'PY'
 import json, sys
@@ -67,13 +77,15 @@ SOLUTION_MODULE=${${(f)cfg}[2]}
 TARGETS=${${(f)cfg}[3]}
 PERMITTED=${${(f)cfg}[4]}
 CANARY_LIST=${(j:,:)CANARIES}
+AXIOM_ONLY_LIST=${(j:,:)AXIOM_ONLY}
 
 print "== configuration (from comparator.json) =="
 print "  challenge module: $CHALLENGE_MODULE"
 print "  solution module:  $SOLUTION_MODULE"
 print "  targets:          $TARGETS"
 print "  permitted axioms: $PERMITTED"
-print "  local canaries:   $CANARY_LIST"
+print "  local canaries:   ${CANARY_LIST:-(none)}"
+print "  axiom-only:       $AXIOM_ONLY_LIST (via $AXIOM_ONLY_IMPORT)"
 
 # --------------------------------------------------------------- 1. import all
 
@@ -97,9 +109,12 @@ fi
 # ------------------------------------------------------------------ 2. axioms
 
 print "== 2. axioms =="
-AUDITED="$TARGETS,$CANARY_LIST"
+AUDITED="$TARGETS"
+[[ -n "$CANARY_LIST" ]] && AUDITED="$AUDITED,$CANARY_LIST"
+[[ -n "$AXIOM_ONLY_LIST" ]] && AUDITED="$AUDITED,$AXIOM_ONLY_LIST"
 tmp=$(mktemp -t axcheck).lean
 print "import $SOLUTION_MODULE" > "$tmp"
+[[ -n "$AXIOM_ONLY_LIST" ]] && print "import $AXIOM_ONLY_IMPORT" >> "$tmp"
 for n in ${(s:,:)AUDITED}; do
   print "#print axioms $n" >> "$tmp"
 done

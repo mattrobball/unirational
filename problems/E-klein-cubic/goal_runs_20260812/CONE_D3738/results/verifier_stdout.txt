@@ -1,0 +1,182 @@
+CONE_D3738 verifier
+  OK  H1 headline OPEN 
+  OK  H2 excludes no degree 
+  OK  H3 Not claimed 
+  OK  H4 no REPORT.md 
+  OK  H5 registration present 
+[A] fatal anchors
+  OK  A1 d=37 p=331 precut 121 121
+  OK  A2 d=37 p=331 postcut 120 120
+  OK  A3 d=37 p=331 cut rank 1 1
+  OK  A4 d=37 p=331 cut sat 
+  OK  A5 d=37 p=331 flip K 119 119
+  OK  A6 d=37 p=331 C11 census 60 
+  OK  A8 d=37 p=331 P3=2642 2642
+  OK  A9 d=37 p=331 P3 saturated 
+  OK  A10 d=37 p=331 P3 K=119 119
+  OK  A11 d=37 p=331 P3 <= I(3d) 
+  OK  A1 d=37 p=661 precut 121 121
+  OK  A2 d=37 p=661 postcut 120 120
+  OK  A3 d=37 p=661 cut rank 1 1
+  OK  A4 d=37 p=661 cut sat 
+  OK  A5 d=37 p=661 flip K 119 119
+  OK  A6 d=37 p=661 C11 census 60 
+  OK  A8 d=37 p=661 P3=2642 2642
+  OK  A9 d=37 p=661 P3 saturated 
+  OK  A10 d=37 p=661 P3 K=119 119
+  OK  A11 d=37 p=661 P3 <= I(3d) 
+  OK  A1 d=38 p=331 precut 151 151
+  OK  A2 d=38 p=331 postcut 150 150
+  OK  A3 d=38 p=331 cut rank 1 1
+  OK  A4 d=38 p=331 cut sat 
+  OK  A5 d=38 p=331 flip K 151 151
+  OK  A6 d=38 p=331 C11 census 60 
+  OK  A8 d=38 p=331 P3=3285 3285
+  OK  A9 d=38 p=331 P3 saturated 
+  OK  A10 d=38 p=331 P3 K=151 151
+  OK  A11 d=38 p=331 P3 <= I(3d) 
+  OK  A1 d=38 p=661 precut 151 151
+  OK  A2 d=38 p=661 postcut 150 150
+  OK  A3 d=38 p=661 cut rank 1 1
+  OK  A4 d=38 p=661 cut sat 
+  OK  A5 d=38 p=661 flip K 151 151
+  OK  A6 d=38 p=661 C11 census 60 
+  OK  A8 d=38 p=661 P3=3285 3285
+  OK  A9 d=38 p=661 P3 saturated 
+  OK  A10 d=38 p=661 P3 K=151 151
+  OK  A11 d=38 p=661 P3 <= I(3d) 
+[B] cut-cell P3 and free rungs
+  OK  B1 d=37 p=331 P3 on cut-cell P3=2640 sat=True
+  OK  B2 d=37 p=331 Kcut=120 
+  OK  B3 d=37 p=331 P3_cut <= sealed 
+  OK  B4 d=37 p=331 N=120 
+  OK  B5 d=37 p=331 m=20 bookkeeping rank=1540 HF=0
+  OK  B6 d=37 p=331 m=20 free bound 
+  OK  B5 d=37 p=331 m=22 bookkeeping rank=2024 HF=0
+  OK  B6 d=37 p=331 m=22 free bound 
+  OK  B5 d=37 p=331 m=23 bookkeeping rank=2300 HF=0
+  OK  B6 d=37 p=331 m=23 free bound 
+  OK  B5 d=37 p=331 m=24 bookkeeping rank=2600 HF=0
+  OK  B6 d=37 p=331 m=24 free bound 
+  OK  B5 d=37 p=331 m=25 bookkeeping rank=2640 HF=285
+  OK  B5 d=37 p=331 m=26 bookkeeping rank=2640 HF=636
+  OK  B7 d=37 p=331 best free = N-m 
+  OK  B1 d=37 p=661 P3 on cut-cell P3=2640 sat=True
+  OK  B2 d=37 p=661 Kcut=120 
+  OK  B3 d=37 p=661 P3_cut <= sealed 
+  OK  B4 d=37 p=661 N=120 
+  OK  B5 d=37 p=661 m=20 bookkeeping rank=1540 HF=0
+  OK  B6 d=37 p=661 m=20 free bound 
+  OK  B5 d=37 p=661 m=22 bookkeeping rank=2024 HF=0
+  OK  B6 d=37 p=661 m=22 free bound 
+  OK  B5 d=37 p=661 m=23 bookkeeping rank=2300 HF=0
+  OK  B6 d=37 p=661 m=23 free bound 
+  OK  B5 d=37 p=661 m=24 bookkeeping rank=2600 HF=0
+  OK  B6 d=37 p=661 m=24 free bound 
+  OK  B5 d=37 p=661 m=25 bookkeeping rank=2640 HF=285
+  OK  B5 d=37 p=661 m=26 bookkeeping rank=2640 HF=636
+  OK  B7 d=37 p=661 best free = N-m 
+  OK  B1 d=38 p=331 P3 on cut-cell P3=3274 sat=True
+  OK  B2 d=38 p=331 Kcut=150 
+  OK  B3 d=38 p=331 P3_cut <= sealed 
+  OK  B4 d=38 p=331 N=150 
+  OK  B5 d=38 p=331 m=22 bookkeeping rank=2024 HF=0
+  OK  B6 d=38 p=331 m=22 free bound 
+  OK  B5 d=38 p=331 m=24 bookkeeping rank=2600 HF=0
+  OK  B6 d=38 p=331 m=24 free bound 
+  OK  B5 d=38 p=331 m=25 bookkeeping rank=2925 HF=0
+  OK  B6 d=38 p=331 m=25 free bound 
+  OK  B5 d=38 p=331 m=26 bookkeeping rank=3274 HF=2
+  OK  B5 d=38 p=331 m=27 bookkeeping rank=3274 HF=380
+  OK  B5 d=38 p=331 m=28 bookkeeping rank=3274 HF=786
+  OK  B7 d=38 p=331 best free = N-m 
+  OK  B1 d=38 p=661 P3 on cut-cell P3=3274 sat=True
+  OK  B2 d=38 p=661 Kcut=150 
+  OK  B3 d=38 p=661 P3_cut <= sealed 
+  OK  B4 d=38 p=661 N=150 
+  OK  B5 d=38 p=661 m=22 bookkeeping rank=2024 HF=0
+  OK  B6 d=38 p=661 m=22 free bound 
+  OK  B5 d=38 p=661 m=24 bookkeeping rank=2600 HF=0
+  OK  B6 d=38 p=661 m=24 free bound 
+  OK  B5 d=38 p=661 m=25 bookkeeping rank=2925 HF=0
+  OK  B6 d=38 p=661 m=25 free bound 
+  OK  B5 d=38 p=661 m=26 bookkeeping rank=3274 HF=2
+  OK  B5 d=38 p=661 m=27 bookkeeping rank=3274 HF=380
+  OK  B5 d=38 p=661 m=28 bookkeeping rank=3274 HF=786
+  OK  B7 d=38 p=661 best free = N-m 
+[C] msolve rungs (full span)
+  OK  C1 d=37 p=331 m=25 full-span 
+  OK  C2 d=37 p=331 m=25 leading file 
+  OK  C3 d=37 p=331 m=25 pure powers []
+  OK  C4 d=37 p=331 m=25 bound N-m 
+  OK  C1 d=37 p=331 m=26 full-span 
+  OK  C2 d=37 p=331 m=26 leading file 
+  OK  C3 d=37 p=331 m=26 pure powers []
+  OK  C4 d=37 p=331 m=26 bound N-m 
+  OK  C1 d=37 p=331 m=28 full-span 
+  OK  C2 d=37 p=331 m=28 leading file 
+  OK  C3 d=37 p=331 m=28 pure powers []
+  OK  C4 d=37 p=331 m=28 bound N-m 
+  OK  C1 d=37 p=331 m=30 full-span 
+  OK  C2 d=37 p=331 m=30 leading file 
+  OK  C3 d=37 p=331 m=30 pure powers []
+  OK  C4 d=37 p=331 m=30 bound N-m 
+  OK  C1 d=37 p=331 m=32 full-span 
+  OK  C5 d=37 p=331 m=32 timeout honest 
+  OK  C1 d=37 p=661 m=25 full-span 
+  OK  C2 d=37 p=661 m=25 leading file 
+  OK  C3 d=37 p=661 m=25 pure powers []
+  OK  C4 d=37 p=661 m=25 bound N-m 
+  OK  C1 d=37 p=661 m=26 full-span 
+  OK  C2 d=37 p=661 m=26 leading file 
+  OK  C3 d=37 p=661 m=26 pure powers []
+  OK  C4 d=37 p=661 m=26 bound N-m 
+  OK  C1 d=37 p=661 m=28 full-span 
+  OK  C2 d=37 p=661 m=28 leading file 
+  OK  C3 d=37 p=661 m=28 pure powers []
+  OK  C4 d=37 p=661 m=28 bound N-m 
+  OK  C1 d=37 p=661 m=30 full-span 
+  OK  C2 d=37 p=661 m=30 leading file 
+  OK  C3 d=37 p=661 m=30 pure powers []
+  OK  C4 d=37 p=661 m=30 bound N-m 
+  OK  C1 d=38 p=331 m=26 full-span 
+  OK  C2 d=38 p=331 m=26 leading file 
+  OK  C3 d=38 p=331 m=26 pure powers []
+  OK  C4 d=38 p=331 m=26 bound N-m 
+  OK  C1 d=38 p=331 m=27 full-span 
+  OK  C2 d=38 p=331 m=27 leading file 
+  OK  C3 d=38 p=331 m=27 pure powers []
+  OK  C4 d=38 p=331 m=27 bound N-m 
+  OK  C1 d=38 p=331 m=28 full-span 
+  OK  C2 d=38 p=331 m=28 leading file 
+  OK  C3 d=38 p=331 m=28 pure powers []
+  OK  C4 d=38 p=331 m=28 bound N-m 
+  OK  C1 d=38 p=331 m=30 full-span 
+  OK  C2 d=38 p=331 m=30 leading file 
+  OK  C3 d=38 p=331 m=30 pure powers []
+  OK  C4 d=38 p=331 m=30 bound N-m 
+  OK  C1 d=38 p=331 m=32 full-span 
+  OK  C6 d=38 p=331 m=32 verdict recorded killed_rss
+  OK  C1 d=38 p=661 m=26 full-span 
+  OK  C2 d=38 p=661 m=26 leading file 
+  OK  C3 d=38 p=661 m=26 pure powers []
+  OK  C4 d=38 p=661 m=26 bound N-m 
+  OK  C1 d=38 p=661 m=27 full-span 
+  OK  C2 d=38 p=661 m=27 leading file 
+  OK  C3 d=38 p=661 m=27 pure powers []
+  OK  C4 d=38 p=661 m=27 bound N-m 
+  OK  C1 d=38 p=661 m=28 full-span 
+  OK  C2 d=38 p=661 m=28 leading file 
+  OK  C3 d=38 p=661 m=28 pure powers []
+  OK  C4 d=38 p=661 m=28 bound N-m 
+  OK  C1 d=38 p=661 m=30 full-span 
+  OK  C2 d=38 p=661 m=30 leading file 
+  OK  C3 d=38 p=661 m=30 pure powers []
+  OK  C4 d=38 p=661 m=30 bound N-m 
+[D] summary + honesty
+  OK  D1 summary present 
+  OK  D2 no exclusion flag 
+  OK  D3 headline open 
+
+CONE_D3738_VERIFY_OK
+ALLGREEN  174 checks  0.0s

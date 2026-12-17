@@ -1,0 +1,305 @@
+--- a/Stan/EmitStandalone.lean
++++ b/Stan/EmitStandalone.lean
+@@ -324,7 +324,61 @@
+ def findDeclRanges? (env : Environment) (name : Name) : Option DeclarationRanges :=
+   declRangeExt.find? (level := .exported) env name <|>
+     declRangeExt.find? (level := .server) env name
++
++/-- First node of kind `kind` in `root`, depth-first. -/
++def findKind? (root : Syntax) (kind : SyntaxNodeKind) : Option Syntax := Id.run do
++  let mut worklist : Array Syntax := #[root]
++  while !worklist.isEmpty do
++    let stx := worklist.back!
++    worklist := worklist.pop
++    if stx.getKind == kind then return some stx
++    for arg in stx.getArgs do
++      worklist := worklist.push arg
++  return none
++
++/-- The user-facing constant a command declared: not `_proof_k`, not a
++    constructor. Used when the command is an anonymous `instance` and the
++    emitted text has to be given that instance's real name. -/
++def primaryUserName (env : Environment) (names : Array Name) : Option Name :=
++  names.find? fun n =>
++    !n.isInternal &&
++      match env.find? n with
++      | some (.thmInfo _) | some (.defnInfo _) => true
++      | _ => false
++
++/-- If `cmd` is an anonymous `instance`, write the project's auto-name into the
++    emitted text.
++
++    An anonymous instance's name is computed from its elaborated type. The
++    challenge file `import`s Mathlib wholesale, so that type can pick up extra
++    instances the original module never saw, and Lean then invents a different
++    name. Comparator matches constants by name, so the two files look like they
++    declared different things.
++
++    The environment already has the name the project used. Putting that name
++    in the source makes the challenge declare the same constant, and leaves
++    any real type disagreement to show up as a type mismatch rather than a
++    missing name. Named instances are left alone. -/
++def nameAnonymousInstance (cmd : Syntax) (cmdStart : String.Pos.Raw)
++    (envName : Name) (emitted : String) : String := Id.run do
++  let some inst := findKind? cmd ``Parser.Command.instance | return emitted
++  if (findKind? inst ``Parser.Command.declId).isSome then return emitted
++  let some sig := findKind? inst ``Parser.Command.declSig | return emitted
++  let some sigPos := sig.getPos? | return emitted
++  unless cmdStart ≤ sigPos do return emitted
++  let off := sigPos.byteIdx - cmdStart.byteIdx
++  unless off ≤ emitted.utf8ByteSize do return emitted
++  let .str _ short := envName | return emitted
++  let before := (Substring.Raw.mk emitted 0 ⟨off⟩).toString
++  let after := (Substring.Raw.mk emitted ⟨off⟩ emitted.rawEndPos).toString
++  return before ++ " " ++ short ++ after
+ 
++def namedInstanceSrc (cmd : Syntax) (cmdStart : String.Pos.Raw)
++    (env : Environment) (declNames : Array Name) (src : String) : String :=
++  match primaryUserName env declNames with
++  | some n => nameAnonymousInstance cmd cmdStart n src
++  | none => src
++
+ /-- Process one source file: re-parse it against the project env, classify each
+     command, and extract its source with `sorry` spliced in where a proof was.
+     Returns structured entries. -/
+@@ -377,6 +431,8 @@
+         | _ => false) <|> declaredTFBNames[0]?
+     match declaredTFBName with
+     | some tfbName =>
++      let nameSrc (src : String) : String :=
++        namedInstanceSrc stx cmdStart projectEnv declaredTFBNames src
+       let isThmInEnv := match projectEnv.find? tfbName with
+         | some (.thmInfo _) => true
+         | _ => false
+@@ -384,10 +440,10 @@
+         -- A theorem is a proof outright, so its whole value goes.
+         if let some (valStart, _) := findDeclVal? stx then
+           let beforeVal := (Substring.Raw.mk source cmdStart valStart).toString
+-          entries := entries.push { cls := .tfbDecl true, src := beforeVal ++ " := sorry",
++          entries := entries.push { cls := .tfbDecl true, src := nameSrc (beforeVal ++ " := sorry"),
+                                     kind := topKind, declNames := declaredTFBNames }
+         else
+-          entries := entries.push { cls := .tfbDecl true, src := cmdSrc,
++          entries := entries.push { cls := .tfbDecl true, src := nameSrc cmdSrc,
+                                     kind := topKind, declNames := declaredTFBNames }
+       else
+         -- Everything else is a mixture, and the kind says nothing about the
+@@ -398,11 +454,11 @@
+         let ranges ← declaredTFBNames.foldlM (init := #[]) fun acc n =>
+           if acc.isEmpty then structInstProofRanges projectEnv n stx else pure acc
+         if ranges.isEmpty then
+-          entries := entries.push { cls := .tfbDecl false, src := cmdSrc,
++          entries := entries.push { cls := .tfbDecl false, src := nameSrc cmdSrc,
+                                     kind := topKind, declNames := declaredTFBNames }
+         else
+           let elided := spliceElisions source cmdStart cmdEnd ranges
+-          entries := entries.push { cls := .tfbDecl true, src := elided,
++          entries := entries.push { cls := .tfbDecl true, src := nameSrc elided,
+                                     kind := topKind, declNames := declaredTFBNames }
+     | none =>
+       -- Denylist, not allowlist: drop non-TFB declarations, keep everything else.
+--- a/Stan/ComparatorConfig.lean
++++ b/Stan/ComparatorConfig.lean
+@@ -78,26 +78,34 @@
+     Only `.tfbDecl true` entries contribute: those are the commands whose text
+     the emitter changed. A `.tfbDecl false` entry is the source verbatim, so
+     challenge and solution agree on it by construction and listing it would
+-    give away a check for nothing. -/
++    give away a check for nothing.
++
++    Names come from the environment, not from a source regex. That is what
++    makes same-line `:= sorry` and anonymous instances show up: the first is
++    still a `.tfbDecl true` theorem, and the second still has its auto-name
++    in `declNames` even when the source wrote `instance : T`. Prop instances
++    (`Fact`, `NeZero`, `FiniteDimensional`) are `.thmInfo` and go in
++    `theorems`; data instances that had a proof field elided are `.defnInfo`
++    and go in `definitions`. -/
+ def collect (env : Environment) (modules : Array EmitStandalone.ModuleContent)
+     (targets : Array Name) : Names := Id.run do
+   let mut seen : Std.HashSet Name := {}
+   let mut thms : Array Name := #[]
+   let mut defs : Array Name := #[]
+   let mut other : Array Name := #[]
+-  let mut push := fun (n : Name) => ()
+-  let _ := push
+   for mc in modules do
+     for e in mc.entries do
+       -- `.tfbDecl false` is verbatim source: nothing was dropped, so the
+       -- bodies match and Comparator should keep checking them.
+-      unless e.cls == .tfbDecl true do continue
++      match e.cls with
++      | .tfbDecl true => pure ()
++      | _ => continue
+       for n in e.declNames do
+-        if seen.contains n then continue
++        if n.isInternal || seen.contains n then continue
+         seen := seen.insert n
+         -- The environment, not the syntax, says what kind of constant this is:
+-        -- `lemma` is a macro and `instance` is a `def`, so the command keyword
+-        -- cannot be trusted to tell a theorem from a definition.
++        -- `lemma` is a macro, and a Prop `instance` is a theorem while a data
++        -- `instance` is a definition, so the command keyword cannot be trusted.
+         match env.find? n with
+         | some (.thmInfo _) => thms := thms.push n
+         | some (.defnInfo _) => defs := defs.push n
+@@ -139,6 +147,34 @@
+   | _, some stem => System.FilePath.mk (stem ++ ".comparator.json")
+   | _, none => output.withExtension "comparator.json"
+ 
++/-- Challenge module name implied by the output path: `V14Challenge.lean`
++    elaborates as `V14Challenge`. -/
++def moduleOfOutput (output : System.FilePath) : Name :=
++  match output.fileStem with
++  | some stem => stem.toName
++  | none => `Challenge
++
++/-- Write the Comparator config for an emitted file.
++
++    Every `.tfbDecl true` constant is listed: those hold `sorryAx` in the
++    challenge and a proof in the solution. Returns the collected names so a
++    caller can report unclassified entries. -/
++def writeFile (path : System.FilePath) (challengeModule solutionModule : Name)
++    (env : Environment) (modules : Array EmitStandalone.ModuleContent)
++    (targets : Array Name)
++    (permittedAxioms : Array Name := defaultPermittedAxioms)
++    (enableNanoda : Bool := true) : IO Names := do
++  let names := collect env modules targets
++  unless names.unclassified.isEmpty do
++    IO.eprintln s!"WARNING: {names.unclassified.size} sorried constant(s) fit neither \
++      theorem_names nor definition_names:"
++    for n in names.unclassified do
++      IO.eprintln s!"  {n}"
++  IO.FS.writeFile path (toJson challengeModule solutionModule names permittedAxioms enableNanoda).pretty
++  IO.eprintln s!"Wrote {path} ({names.theorems.size} theorem_names, \
++    {names.definitions.size} definition_names)"
++  return names
++
+ end Stan.ComparatorConfig
+ 
+ end
+--- a/Stan/EmitBoundary.lean
++++ b/Stan/EmitBoundary.lean
+@@ -156,7 +156,7 @@
+     result imports only genuinely external code. -/
+ def emitBoundary (env : Environment) (roots : Array Name) (targets : Array Name)
+     (outputPath : System.FilePath)
+-    (excludePrefixes : Array Name := #[]) : IO Unit := do
++    (excludePrefixes : Array Name := #[]) : IO (Array ModuleContent) := do
+   if roots.isEmpty then
+     throw (IO.userError "emitBoundary: at least one --root is required")
+   if targets.isEmpty then
+@@ -374,6 +374,7 @@
+   IO.eprintln s!"Wrote {outputPath}"
+   unless unresolved.isEmpty do
+     IO.eprintln s!"WARNING: {unresolved.size} in-boundary module(s) had no source on disk"
++  return allModules
+ 
+ end Stan.EmitBoundary
+ 
+--- a/StanBoundary.lean
++++ b/StanBoundary.lean
+@@ -4,7 +4,8 @@
+ 
+ Usage (from the downstream project directory):
+   lake exe stan_boundary --root <Pkg> [--root <Pkg> ...]
+-    [--exclude <Prefix> ...] [--env <Module>] <targetDecl> [<targetDecl> ...] <outputPath>
++    [--exclude <Prefix> ...] [--env <Module>] [--config <path>]
++    <targetDecl> [<targetDecl> ...] <outputPath>
+ 
+ Declarations under any `--root` are inlined with proofs replaced by `sorry`.
+ Everything else is imported and trusted as given. Name every in-house package
+@@ -16,11 +17,17 @@
+ the root does not import -- a separate challenge or solution library, say --
+ so pass that module explicitly.
+ 
++`--config` names the Comparator json to write. If omitted, it is written
++beside the emitted file as `<stem>.comparator.json`. The lists are every
++declaration whose proof the emitter dropped, taken from the environment so
++same-line `:= sorry` and anonymous instances are not missed.
++
+ Example:
+   lake exe stan_boundary \
+     --root V14Formalization \
+     --root BConicBundleMultisections \
+     --env V14Solution \
++    --config comparator.json \
+     V14Formalization.Comparator.noEquivariantRationalMap_from_ambient \
+     artifacts/trusted_base.lean
+ 
+@@ -29,12 +36,13 @@
+ -/
+ import Stan
+ 
+-open Lean Stan.EmitBoundary Stan.Cli
++open Lean Stan.EmitBoundary Stan.Cli Stan.ComparatorConfig
+ 
+ structure Args where
+   roots : Array Name := #[]
+   excludes : Array Name := #[]
+   env? : Option Name := none
++  config? : Option System.FilePath := none
+   targets : Array Name := #[]
+   output : Option System.FilePath := none
+ 
+@@ -46,6 +54,8 @@
+       parseArgs rest { acc with excludes := acc.excludes.push v.toName }
+   | "--env" :: v :: rest, acc =>
+       parseArgs rest { acc with env? := some v.toName }
++  | "--config" :: v :: rest, acc =>
++      parseArgs rest { acc with config? := some v }
+   | v :: rest, acc =>
+       -- Flags are matched with their values above, so reaching here with a
+       -- leading `--` means either a known flag missing its value (nothing
+@@ -62,7 +72,8 @@
+ 
+ def usage : String :=
+   "Usage: lake exe stan_boundary --root <Pkg> [--root <Pkg> ...] \
+-   [--exclude <Prefix> ...] [--env <Module>] <targetDecl> [<targetDecl> ...] <outputPath>"
++   [--exclude <Prefix> ...] [--env <Module>] [--config <path>] \
++   <targetDecl> [<targetDecl> ...] <outputPath>"
+ 
+ unsafe def main (args : List String) : IO UInt32 := do
+   match parseArgs args {} with
+@@ -88,5 +99,7 @@
+       | none => (a.roots.find? (·.isPrefixOf a.targets[0]!)).getD a.roots[0]!
+     IO.eprintln s!"Loading environment from: {envRoot}"
+     let env ← loadProjectEnv envRoot
+-    emitBoundary env a.roots a.targets output a.excludes
++    let modules ← emitBoundary env a.roots a.targets output a.excludes
++    let configPath := a.config?.getD (defaultPath output)
++    let _ ← writeFile configPath (moduleOfOutput output) envRoot env modules a.targets
+     return 0
+--- a/Stan.lean
++++ b/Stan.lean
+@@ -5,3 +5,4 @@
+ public import Stan.Deps
+ public import Stan.EmitStandalone
+ public import Stan.EmitBoundary
++public import Stan.ComparatorConfig
+--- a/README.md
++++ b/README.md
+@@ -115,7 +115,8 @@
+ 
+ ```bash
+ lake exe stan_boundary --root <Pkg> [--root <Pkg> ...] \
+-  [--exclude <Prefix> ...] [--env <Module>] <targetDecl> <outputPath>
++  [--exclude <Prefix> ...] [--env <Module>] [--config <path>] \
++  <targetDecl> [<targetDecl> ...] <outputPath>
+ ```
+ 
+ Use this instead of `stan_file` when your project spans several in-house
+@@ -125,6 +126,14 @@
+ as the import surface. `--env` names the module to import to build the
+ environment, for when the target does not live under a root's own root module.
+ 
++The command also writes a Comparator config listing every declaration whose
++proof was dropped. Names come from the environment, so same-line `:= sorry`
++and anonymous instances are included. `--config` sets the path; the default
++is `<output-stem>.comparator.json` beside the emitted file. Anonymous
++`instance` commands are emitted under the auto-name the project already
++assigned, so Comparator compares the same constant rather than two invented
++names.
++
+ ## Why the output is trustworthy
+ 
+ If the skeleton does not elaborate the way your project does, it states

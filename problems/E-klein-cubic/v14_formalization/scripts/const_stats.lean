@@ -13,7 +13,7 @@ open Lean
 /-- The Comparator target, exactly as `comparator.json` names it.  Keep this in
 sync with `scripts/closure_project_decls.lean`'s `defaultTargets`. -/
 def roots : Array Name :=
-  #[`V14Formalization.Comparator.noEquivariantRationalMap_projectiveSpaceOfRep]
+  #[`V14Formalization.IntrinsicV14Field.noEquivariantRationalMap_intrinsicV14]
 
 def wanted : Array Name :=
   #[`V14Formalization.D12CompoundRRow0,

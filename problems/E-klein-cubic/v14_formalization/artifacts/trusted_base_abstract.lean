@@ -13,27 +13,6 @@ Boundary: V14Formalization, BConicBundleMultisections
 
 universe u v w
 
--- ═══ Definitions ═══
-
-noncomputable section
-open scoped LinearAlgebra.Projectivization MatrixGroups
-namespace V14Formalization
-
-@[expose] public def IsInvolution {G : Type u} [Monoid G] (σ : G) : Prop :=
-  σ ^ 2 = 1 ∧ σ ≠ 1
-
-@[expose] public def IsCenterless (G : Type u) [Group G] : Prop :=
-  Subgroup.center G = ⊥
-
-public structure FaithfulLinearRep (k : Type u) [Field k] (G : Type u) [Monoid G]
-    (V : Type u) [AddCommGroup V] [Module k V] where
-  ρ : Representation k G V
-  finiteDimensional : FiniteDimensional k V
-  faithful : Function.Injective ρ
-
-end V14Formalization
-
-
 -- ═══ ProjectiveSpace ═══
 
 @[expose] public section
@@ -111,6 +90,21 @@ morphism preserves the structure map. -/
       map_mul' := fun g h ↦ by
         apply Over.OverMorphism.ext
         simp }
+
+/-- Package a `G`-action on a scheme over `S` directly from an endomorphism
+family: `f 1 = 𝟙`, the `End`-monoid law `f (a * b) = f b ≫ f a`, and
+compatibility of each `f g` with the structure morphism.  The
+`Action Scheme G` literal and the `Over` transport that every construction
+used to repeat are packaged here once. -/
+@[expose] public noncomputable def actionOverOfHoms
+    {S : Scheme.{u}} {G : Type v} [Group G]
+    (X : Scheme.{u}) [X.Over S] (f : G → (X ⟶ X))
+    (h1 : f 1 = 𝟙 X) (hmul : ∀ a b : G, f (a * b) = f b ≫ f a)
+    (hover : ∀ g : G, (f g).IsOver S) :
+    Action (Over S) G :=
+  actionOverOfIsOver
+    { V := X, ρ := { toFun := f, map_one' := h1, map_mul' := hmul } }
+    hover
 
 /-- Precompose a rational map by one automorphism from a group action. -/
 @[expose] public noncomputable def actionPrecomp {S : Scheme.{u}} {G : Type v} [Group G]
@@ -214,31 +208,24 @@ end SchemeGeometry
 end V14Formalization
 
 
--- ═══ SchemeRationalConstancy ═══
+-- ═══ Definitions ═══
 
 noncomputable section
-open CategoryTheory
-open scoped AlgebraicGeometry
+open scoped LinearAlgebra.Projectivization MatrixGroups
 namespace V14Formalization
-namespace SchemeGeometry
-open AlgebraicGeometry
-variable {S : Scheme.{u}} {N : Type u} [Group N]
-variable {k : Type u} [Field k]
 
-/-- A rational map between schemes over the base is induced by a base-field
-point of the target.  The definition is deliberately independent of any
-group actions carried by the two schemes. -/
-@[expose] public def RationalMapIsConstantOver
-    {E Z : Over (Spec (.of k))}
-    (q : Scheme.RationalMap E.left Z.left) : Prop :=
-  ∃ y : Spec (.of k) ⟶ Z.left,
-    q = (E.hom ≫ y).toRationalMap
+@[expose] public def IsInvolution {G : Type u} [Monoid G] (σ : G) : Prop :=
+  σ ^ 2 = 1 ∧ σ ≠ 1
 
-variable {E Z : Over (Spec (.of k))}
-  [IsIntegral E.left]
-variable {E Z : Action (Over (Spec (.of k))) N}
-  [IsIntegral E.V.left]
-end SchemeGeometry
+@[expose] public def IsCenterless (G : Type u) [Group G] : Prop :=
+  Subgroup.center G = ⊥
+
+public structure FaithfulLinearRep (k : Type u) [Field k] (G : Type u) [Monoid G]
+    (V : Type u) [AddCommGroup V] [Module k V] where
+  ρ : Representation k G V
+  finiteDimensional : FiniteDimensional k V
+  faithful : Function.Injective ρ
+
 end V14Formalization
 
 
@@ -401,24 +388,12 @@ public theorem rep_inv_comp (ρ : Representation k G V) (g : G) :
 public theorem projRepHom_mul (ρ : Representation k G V) (a b : G) :
     projRepHom ρ (a * b) = projRepHom ρ b ≫ projRepHom ρ a  := sorry
 
-/-- `ℙ(V)` with its `G`-action, in `Scheme`. -/
-@[expose] public def projectiveActionOfRep (ρ : Representation k G V) : Action Scheme G where
-  V := projectiveSpaceOfModule k V
-  ρ :=
-    { toFun := projRepHom ρ
-      map_one' := projRepHom_one ρ
-      map_mul' := projRepHom_mul ρ }
-
 /-- `ℙ(V)` with its `G`-action, as a scheme over `Spec k`.  This is the
 coordinate-free replacement for `ambientProjectiveActionOver`. -/
 @[expose] public def projectiveActionOverOfRep (ρ : Representation k G V) :
-    Action (Over (Spec (.of k))) G := by
-  letI : (projectiveActionOfRep ρ).V.Over (Spec (.of k)) := by
-    change (projectiveSpaceOfModule k V).Over (Spec (.of k))
-    infer_instance
-  exact actionOverOfIsOver (projectiveActionOfRep ρ) fun g ↦ by
-    change (projRepHom ρ g).IsOver (Spec (.of k))
-    exact projMapDual_isOver _ _ _
+    Action (Over (Spec (.of k))) G :=
+  actionOverOfHoms (projectiveSpaceOfModule k V) (projRepHom ρ)
+    (projRepHom_one ρ) (projRepHom_mul ρ) (fun _ ↦ projMapDual_isOver _ _ _)
 
 /-- `ℙ(V) = Proj (Sym (Module.Dual k V))` for a faithful representation `R`,
 carrying the `G`-action it inherits by functoriality.  No basis and no system
@@ -447,6 +422,34 @@ variable {k : Type u} [Field k] {G : Type u} [Group G]
     [FiniteDimensional k V] [Nontrivial V] (R : FaithfulLinearRep k G V) :
     IrreducibleSpace (projectiveSpaceOfRep R).V.left  := sorry
 
+end SchemeGeometry
+end V14Formalization
+
+
+-- ═══ SchemeRationalConstancy ═══
+
+noncomputable section
+open CategoryTheory
+open scoped AlgebraicGeometry
+namespace V14Formalization
+namespace SchemeGeometry
+open AlgebraicGeometry
+variable {S : Scheme.{u}} {N : Type u} [Group N]
+variable {k : Type u} [Field k]
+
+/-- A rational map between schemes over the base is induced by a base-field
+point of the target.  The definition is deliberately independent of any
+group actions carried by the two schemes. -/
+@[expose] public def RationalMapIsConstantOver
+    {E Z : Over (Spec (.of k))}
+    (q : Scheme.RationalMap E.left Z.left) : Prop :=
+  ∃ y : Spec (.of k) ⟶ Z.left,
+    q = (E.hom ≫ y).toRationalMap
+
+variable {E Z : Over (Spec (.of k))}
+  [IsIntegral E.left]
+variable {E Z : Action (Over (Spec (.of k))) N}
+  [IsIntegral E.V.left]
 end SchemeGeometry
 end V14Formalization
 

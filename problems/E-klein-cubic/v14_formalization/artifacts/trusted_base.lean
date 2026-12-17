@@ -4,11 +4,11 @@ public import Mathlib
 
 /-! # Trusted base
 
-Target: `V14Formalization.Comparator.noEquivariantRationalMap_projectiveSpaceOfRep`
+Target: `V14Formalization.SchemeGeometry.noEquivariantRationalMap_projectiveSpaceOfRep`
 
 Boundary: V14Formalization, BConicBundleMultisections
 
-174 declarations from 25 modules, inlined in dependency order with every proof replaced by `sorry`. Imports above are outside the boundary and are trusted as given.
+181 declarations from 27 modules, inlined in dependency order with every proof replaced by `sorry`. Imports above are outside the boundary and are trusted as given.
 -/
 
 universe u v w
@@ -98,6 +98,21 @@ morphism preserves the structure map. -/
       map_mul' := fun g h ↦ by
         apply Over.OverMorphism.ext
         simp }
+
+/-- Package a `G`-action on a scheme over `S` directly from an endomorphism
+family: `f 1 = 𝟙`, the `End`-monoid law `f (a * b) = f b ≫ f a`, and
+compatibility of each `f g` with the structure morphism.  The
+`Action Scheme G` literal and the `Over` transport that every construction
+used to repeat are packaged here once. -/
+@[expose] public noncomputable def actionOverOfHoms
+    {S : Scheme.{u}} {G : Type v} [Group G]
+    (X : Scheme.{u}) [X.Over S] (f : G → (X ⟶ X))
+    (h1 : f 1 = 𝟙 X) (hmul : ∀ a b : G, f (a * b) = f b ≫ f a)
+    (hover : ∀ g : G, (f g).IsOver S) :
+    Action (Over S) G :=
+  actionOverOfIsOver
+    { V := X, ρ := { toFun := f, map_one' := h1, map_mul' := hmul } }
+    hover
 
 /-- Precompose a rational map by one automorphism from a group action. -/
 @[expose] public noncomputable def actionPrecomp {S : Scheme.{u}} {G : Type v} [Group G]
@@ -400,32 +415,18 @@ public theorem hom_one (hI : IsInvariantIdeal A I) : hI.hom 1 = 𝟙 _  := sorry
 public theorem hom_mul (hI : IsInvariantIdeal A I) (g h : G) :
     hI.hom (g * h) = hI.hom h ≫ hI.hom g  := sorry
 
-/-- The induced action on the invariant closed subscheme. -/
-@[expose] public def action (hI : IsInvariantIdeal A I) : Action Scheme G where
-  V := I.subscheme
-  ρ :=
-    { toFun := hI.hom
-      map_one' := hI.hom_one
-      map_mul' := hI.hom_mul }
-
 /-- If the ambient action is over `S`, so is the induced action on the
 invariant closed subscheme. -/
 @[expose] public def actionOver {S : Scheme.{u}} (hI : IsInvariantIdeal A I)
     [A.V.Over S] (hA : ∀ g : G, (A.ρ g).IsOver S) :
-    Action (Over S) G := by
-  letI hsub : I.subscheme.Over S :=
-    ⟨I.subschemeι ≫ A.V ↘ S⟩
-  letI : hI.action.V.Over S := by
-    change I.subscheme.Over S
-    exact hsub
-  apply actionOverOfIsOver hI.action
-  intro g
-  change (hI.hom g).IsOver S
-  refine ⟨?_⟩
-  change hI.hom g ≫ I.subschemeι ≫ A.V ↘ S =
-    I.subschemeι ≫ A.V ↘ S
-  rw [← Category.assoc, hI.hom_subschemeι, Category.assoc]
-  exact congrArg (fun f ↦ I.subschemeι ≫ f) (hA g).comp_over
+    Action (Over S) G :=
+  letI : I.subscheme.Over S := ⟨I.subschemeι ≫ A.V ↘ S⟩
+  actionOverOfHoms I.subscheme hI.hom hI.hom_one hI.hom_mul fun g ↦
+    ⟨by
+      change hI.hom g ≫ I.subschemeι ≫ A.V ↘ S =
+        I.subschemeι ≫ A.V ↘ S
+      rw [← Category.assoc, hI.hom_subschemeι, Category.assoc]
+      exact congrArg (fun f ↦ I.subschemeι ≫ f) (hA g).comp_over⟩
 
 end IsInvariantIdeal
 end SchemeGeometry
@@ -591,24 +592,12 @@ public theorem rep_inv_comp (ρ : Representation k G V) (g : G) :
 public theorem projRepHom_mul (ρ : Representation k G V) (a b : G) :
     projRepHom ρ (a * b) = projRepHom ρ b ≫ projRepHom ρ a  := sorry
 
-/-- `ℙ(V)` with its `G`-action, in `Scheme`. -/
-@[expose] public def projectiveActionOfRep (ρ : Representation k G V) : Action Scheme G where
-  V := projectiveSpaceOfModule k V
-  ρ :=
-    { toFun := projRepHom ρ
-      map_one' := projRepHom_one ρ
-      map_mul' := projRepHom_mul ρ }
-
 /-- `ℙ(V)` with its `G`-action, as a scheme over `Spec k`.  This is the
 coordinate-free replacement for `ambientProjectiveActionOver`. -/
 @[expose] public def projectiveActionOverOfRep (ρ : Representation k G V) :
-    Action (Over (Spec (.of k))) G := by
-  letI : (projectiveActionOfRep ρ).V.Over (Spec (.of k)) := by
-    change (projectiveSpaceOfModule k V).Over (Spec (.of k))
-    infer_instance
-  exact actionOverOfIsOver (projectiveActionOfRep ρ) fun g ↦ by
-    change (projRepHom ρ g).IsOver (Spec (.of k))
-    exact projMapDual_isOver _ _ _
+    Action (Over (Spec (.of k))) G :=
+  actionOverOfHoms (projectiveSpaceOfModule k V) (projRepHom ρ)
+    (projRepHom_one ρ) (projRepHom_mul ρ) (fun _ ↦ projMapDual_isOver _ _ _)
 
 /-- `ℙ(V) = Proj (Sym (Module.Dual k V))` for a faithful representation `R`,
 carrying the `G`-action it inherits by functoriality.  No basis and no system
@@ -908,86 +897,6 @@ end WeilHom
 end V14Formalization
 
 
--- ═══ GeometricFanoCarrier ═══
-
-open scoped BigOperators LinearAlgebra.Projectivization MatrixGroups
-open Matrix Matrix.SpecialLinearGroup exteriorPower Module
-noncomputable section
-namespace V14Formalization
-namespace GeometricFanoCarrier
-
-public abbrev k := WeilRep.K
-
-public abbrev F := ZMod 11
-
-public abbrev SLG := SpecialLinearGroup (Fin 2) F
-
-public abbrev PSL2F11 : Type := PSL(2, F)
-
-public abbrev U := WeilRep.U k
-
-@[expose] public instance : Fact (Nat.Prime 11)  := sorry
-
-@[expose] public instance : Group PSL2F11 := inferInstance
-
-/-- Evaluation of even functions at coordinates 0..5. -/
-@[expose] public def evalEven : U →ₗ[k] (Fin 6 → k) where
-  toFun f j := f.1 (j.val : ZMod 11)
-  map_add' _ _ := sorry
-  map_smul' _ _ := sorry
-
-/-- Pointwise even extension of a 6-tuple (before packaging as an element of `U`). -/
-@[expose] public def extendEvenFun (v : Fin 6 → k) : ZMod 11 → k := fun x =>
-  if hle : x.val ≤ 5 then v ⟨x.val, Nat.lt_succ_of_le hle⟩
-  else v ⟨11 - x.val, by
-    have : 6 ≤ x.val := by omega
-    have : x.val ≤ 10 := Nat.lt_succ_iff.mp (ZMod.val_lt x)
-    omega⟩
-
-public theorem extendEvenFun_even (v : Fin 6 → k) (x : ZMod 11) :
-    extendEvenFun v (-x) = extendEvenFun v x  := sorry
-
-/-- Even extension of a 6-tuple of values. -/
-@[expose] public def extendEven : (Fin 6 → k) →ₗ[k] U where
-  toFun v := ⟨extendEvenFun v, extendEvenFun_even v⟩
-  map_add' := sorry
-  map_smul' := sorry
-
-public theorem evalEven_extendEven : evalEven ∘ₗ extendEven = LinearMap.id  := sorry
-
-public theorem evalEven_injective : Function.Injective evalEven  := sorry
-
-public abbrev Lambda2U : Type := ↥(⋀[k]^2 U)
-
-@[expose] public instance : AddCommGroup Lambda2U := inferInstance
-
-@[expose] public instance : Module k Lambda2U := inferInstance
-
-@[expose] public def weilLambda2 (g : SLG) : Lambda2U →ₗ[k] Lambda2U :=
-  exteriorPower.map 2 (WeilHom.weilUHom g)
-
-public theorem weilLambda2_one : weilLambda2 1 = LinearMap.id  := sorry
-
-public theorem weilLambda2_mul (g h : SLG) :
-    weilLambda2 (g * h) = weilLambda2 g ∘ₗ weilLambda2 h  := sorry
-
-@[expose] public def weilLambda2Hom : SLG →* (Lambda2U →ₗ[k] Lambda2U) where
-  toFun := weilLambda2
-  map_one' := sorry
-  map_mul' := sorry
-
-public theorem weilLambda2Hom_ker_center :
-    Subgroup.center SLG ≤ weilLambda2Hom.ker  := sorry
-
-@[expose] public def pslLambda2Hom : PSL2F11 →* (Lambda2U →ₗ[k] Lambda2U) :=
-  QuotientGroup.lift (N := Subgroup.center SLG) weilLambda2Hom weilLambda2Hom_ker_center
-
-public theorem pslLambda2Hom_injective : Function.Injective pslLambda2Hom  := sorry
-
-end GeometricFanoCarrier
-end V14Formalization
-
-
 -- ═══ CentralizerD12 ═══
 
 open scoped MatrixGroups
@@ -1014,6 +923,148 @@ end CentralizerN
 end V14Formalization
 
 
+-- ═══ WeilLambda2 ═══
+
+open scoped BigOperators LinearAlgebra.Projectivization MatrixGroups
+open Matrix Matrix.SpecialLinearGroup exteriorPower Module
+noncomputable section
+namespace V14Formalization
+namespace WeilLambda2
+open V14Formalization.WeilRep (HasCycl11)
+
+/-- The finite field the group is defined over. -/
+public abbrev F := ZMod 11
+
+/-- `SL₂(𝔽₁₁)`. -/
+public abbrev SLG := SpecialLinearGroup (Fin 2) F
+
+/-- `PSL₂(𝔽₁₁)`. -/
+public abbrev PSL2F11 : Type := PSL(2, F)
+
+@[expose] public instance : Fact (Nat.Prime 11)  := sorry
+
+@[expose] public instance : Group PSL2F11 := inferInstance
+
+variable (E : Type) [Field E] [CharZero E] [HasCycl11 E]
+
+/-- Evaluation of even functions at coordinates `0,…,5`. -/
+@[expose] public def evalEven : WeilRep.U E →ₗ[E] (Fin 6 → E) where
+  toFun f j := f.1 (j.val : ZMod 11)
+  map_add' _ _ := sorry
+  map_smul' _ _ := sorry
+
+/-- Pointwise even extension of a 6-tuple. -/
+@[expose] public def extendEvenFun (v : Fin 6 → E) : ZMod 11 → E := fun x =>
+  if hle : x.val ≤ 5 then v ⟨x.val, Nat.lt_succ_of_le hle⟩
+  else v ⟨11 - x.val, by
+    have : 6 ≤ x.val := by omega
+    have : x.val ≤ 10 := Nat.lt_succ_iff.mp (ZMod.val_lt x)
+    omega⟩
+
+omit [CharZero E] [HasCycl11 E] in
+set_option linter.unusedSectionVars false in
+public theorem extendEvenFun_even (v : Fin 6 → E) (x : ZMod 11) :
+    extendEvenFun E v (-x) = extendEvenFun E v x  := sorry
+
+/-- Even extension of a 6-tuple of values. -/
+@[expose] public def extendEven : (Fin 6 → E) →ₗ[E] WeilRep.U E where
+  toFun v := ⟨extendEvenFun E v, extendEvenFun_even E v⟩
+  map_add' := sorry
+  map_smul' := sorry
+
+/-- The exterior square of the even Weil module. -/
+public abbrev Lambda2U : Type := ↥(⋀[E]^2 (WeilRep.U E))
+
+@[expose] public instance : AddCommGroup (Lambda2U E) := inferInstance
+
+@[expose] public instance : Module E (Lambda2U E) := inferInstance
+
+/-- `⋀²` of the even Weil representation of `SL₂(𝔽₁₁)`. -/
+@[expose] public def weilLambda2 (g : SLG) : Lambda2U E →ₗ[E] Lambda2U E :=
+  exteriorPower.map 2 (WeilHom.weilUHom g)
+
+public theorem weilLambda2_one : weilLambda2 E 1 = LinearMap.id  := sorry
+
+public theorem weilLambda2_mul (g h : SLG) :
+    weilLambda2 E (g * h) = weilLambda2 E g ∘ₗ weilLambda2 E h  := sorry
+
+/-- `⋀²` of the Weil representation, as a monoid homomorphism. -/
+@[expose] public def weilLambda2Hom : SLG →* (Lambda2U E →ₗ[E] Lambda2U E) where
+  toFun := weilLambda2 E
+  map_one' := sorry
+  map_mul' := sorry
+
+public theorem weilLambda2Hom_ker_center :
+    Subgroup.center SLG ≤ (weilLambda2Hom E).ker  := sorry
+
+/-- **The `PSL₂(𝔽₁₁)`-action on `⋀²U`.**  The centre of `SL₂` acts by `±id` on
+`U`, hence trivially on `⋀²U`, so the action descends. -/
+@[expose] public def pslLambda2Hom : PSL2F11 →* (Lambda2U E →ₗ[E] Lambda2U E) :=
+  QuotientGroup.lift (N := Subgroup.center SLG) (weilLambda2Hom E)
+    (weilLambda2Hom_ker_center E)
+
+/-- The ambient action of `PSL₂(𝔽₁₁)` on `⋀²U`. -/
+@[expose] public def ambientAct (g : PSL2F11) : Lambda2U E →ₗ[E] Lambda2U E :=
+  pslLambda2Hom E g
+
+/-- Character values of the irreducible `10′` of `PSL₂(𝔽₁₁)`, determined by
+element order: `1A↦10, 2A↦2, 3A↦1, 5A/5B↦0, 6A↦-1, 11A/11B↦-1`.  All six values
+are rational integers, so this definition is the same over every field. -/
+@[expose] public noncomputable def chi10' (g : PSL2F11) : E :=
+  let n := orderOf g
+  if n = 1 then 10
+  else if n = 2 then 2
+  else if n = 3 then 1
+  else if n = 5 then 0
+  else if n = 6 then -1
+  else if n = 11 then -1
+  else 0
+
+/-- The isotypic projector onto the `10′` summand of `⋀²U`:
+`π = (10/|G|) ∑_g χ₁₀'(g) · ρ(g)`, with `|G| = 660`. -/
+@[expose] public noncomputable def projectorM : Module.End E (Lambda2U E) :=
+  (10 * (660 : E)⁻¹) •
+    ∑ g : PSL2F11, chi10' E g • (ambientAct E g : Module.End E (Lambda2U E))
+
+end WeilLambda2
+end V14Formalization
+
+
+-- ═══ GeometricFanoCarrier ═══
+
+open scoped BigOperators LinearAlgebra.Projectivization MatrixGroups
+open Matrix Matrix.SpecialLinearGroup exteriorPower Module
+noncomputable section
+namespace V14Formalization
+namespace GeometricFanoCarrier
+
+public abbrev k := WeilRep.K
+
+public abbrev PSL2F11 : Type := WeilLambda2.PSL2F11
+
+public abbrev U := WeilRep.U k
+
+/-- Evaluation of even functions at coordinates 0..5. -/
+@[expose] public def evalEven : U →ₗ[k] (Fin 6 → k) := WeilLambda2.evalEven k
+
+/-- Even extension of a 6-tuple of values. -/
+@[expose] public def extendEven : (Fin 6 → k) →ₗ[k] U := WeilLambda2.extendEven k
+
+public theorem evalEven_extendEven : evalEven ∘ₗ extendEven = LinearMap.id  := sorry
+
+public theorem evalEven_injective : Function.Injective evalEven  := sorry
+
+public abbrev Lambda2U : Type := WeilLambda2.Lambda2U k
+
+@[expose] public def pslLambda2Hom : PSL2F11 →* (Lambda2U →ₗ[k] Lambda2U) :=
+  WeilLambda2.pslLambda2Hom k
+
+public theorem pslLambda2Hom_injective : Function.Injective pslLambda2Hom  := sorry
+
+end GeometricFanoCarrier
+end V14Formalization
+
+
 -- ═══ GeometricV14Carrier ═══
 
 open scoped LinearAlgebra.Projectivization MatrixGroups
@@ -1032,28 +1083,13 @@ public abbrev PSL2F11 := GeometricFanoCarrier.PSL2F11
 
 public abbrev Lambda2U := GeometricFanoCarrier.Lambda2U
 
-@[expose] public def ambientAct (g : PSL2F11) : Lambda2U →ₗ[k] Lambda2U := pslLambda2Hom g
-
 open ExteriorAlgebra
 open ExteriorAlgebra
-
-/-- Character values of the irreducible `10'` of `PSL₂(𝔽₁₁)`, determined by element order.
-    Table: `1A↦10, 2A↦2, 3A↦1, 5A/5B↦0, 6A↦-1, 11A/11B↦-1`. -/
-@[expose] public noncomputable def chi10' (g : PSL2F11) : k :=
-  let n := orderOf g
-  if n = 1 then 10
-  else if n = 2 then 2
-  else if n = 3 then 1
-  else if n = 5 then 0
-  else if n = 6 then -1
-  else if n = 11 then -1
-  else 0
 
 /-- Isotypic projector onto the 10′ summand `M ⊂ Λ²U`.
     `π = (10/|G|) ∑_g χ₁₀'(g) · ambientAct g`, with `|G| = 660`. -/
 @[expose] public noncomputable def projectorM : Module.End k Lambda2U :=
-  (10 * (660 : k)⁻¹) •
-    ∑ g : PSL2F11, chi10' g • (ambientAct g : Module.End k Lambda2U)
+  WeilLambda2.projectorM k
 
 open ExteriorAlgebra
 open ConjAct ConjClasses
@@ -1175,27 +1211,53 @@ end V14SchemeModel
 end V14Formalization
 
 
--- ═══ V14Solution ═══
+-- ═══ SchemeModelAliases ═══
+
+namespace V14Formalization.SchemeGeometry
+
+/-- The V14 base field, as used throughout the scheme-geometry namespace. -/
+public abbrev k := V14SchemeModel.k
+
+/-- The acting group `PSL₂(𝔽₁₁)`, as used throughout the scheme-geometry
+namespace. -/
+public abbrev G := V14SchemeModel.G
+
+end V14Formalization.SchemeGeometry
+
+
+-- ═══ FaithfulHeadline ═══
 
 noncomputable section
 open CategoryTheory
 open scoped AlgebraicGeometry
-namespace V14Formalization.Comparator
-open V14Formalization.SchemeGeometry
-open AlgebraicGeometry Module
+namespace V14Formalization.SchemeGeometry
+open AlgebraicGeometry GeometricV14Carrier Module
 
-/-- **Coordinate-free form.**  There is no equivariant `Scheme.RationalMap`
+/-- **The coordinate-free statement.**  There is no equivariant rational map
 from `ℙ(V) = Proj (Sym (V*))`, the projectivization of a faithful linear
 representation, to the coordinate V14.
 
 No basis of `V` and no system of homogeneous coordinates appears anywhere in
-this statement; the `G`-action on `ℙ(V)` arrives by functoriality alone.  The
-two coordinatized theorems below are corollaries of this one. -/
+this statement: the `G`-action on `ℙ(V)` arrives purely by functoriality.  The
+σ-eigenspace decomposition, which the proof still needs, is chosen inside the
+proof and is invisible from outside.
+
+This is strictly stronger than the coordinatized statements below, which are
+recovered from it by transporting along `projectiveSpaceOfRepIso`.
+
+**This statement is a specialization, not a theorem of its own.**  It is
+`AbstractTargetHeadline.noEquivariantRationalMap_projectiveSpaceOfRep_of_target` — which
+knows nothing about V14, and holds over any characteristic-zero field for any
+centerless group and any proper target satisfying hypotheses (a) and (b) — at
+`F = k`, `G = PSL(2,11)`, `σ = sigma`, `Y = V14SchemeModel.actionOver`.  The
+three things the argument asks of the target are supplied by
+`V14TargetInterface`: `v14_isProper`, `v14_targetHypothesisA` (the constancy
+argument) and `v14_targetHypothesisB` (the D₁₂ matrix certificate). -/
 public theorem noEquivariantRationalMap_projectiveSpaceOfRep
-    {V : Type} [AddCommGroup V] [Module V14SchemeModel.k V]
-    [FiniteDimensional V14SchemeModel.k V] [Nontrivial V]
-    (R : FaithfulLinearRep V14SchemeModel.k V14SchemeModel.G V) :
+    {V : Type} [AddCommGroup V] [Module k V]
+    [FiniteDimensional k V] [Nontrivial V]
+    (R : FaithfulLinearRep k G V) :
     ¬ HasEquivariantRationalMap (projectiveSpaceOfRep R)
       V14SchemeModel.actionOver  := sorry
 
-end V14Formalization.Comparator
+end V14Formalization.SchemeGeometry

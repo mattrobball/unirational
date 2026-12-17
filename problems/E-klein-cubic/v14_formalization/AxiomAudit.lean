@@ -1,14 +1,18 @@
 /-
 Axiom audit entrypoint.
 
-The first block is the one that matters: the three theorems Comparator checks,
-named exactly as `comparator.json` lists them.  The rest are the legacy
-Theorem 3.1 / Corollary 6.1 / Weil-core declarations, kept because they are
-the historical audit surface.
+The first block is the one that matters: the theorem Comparator checks, named
+exactly as `comparator.json` lists it, followed by the three
+`V14SchemeModel.k`-specific theorems that used to be the Comparator surface —
+they left the challenge/solution pair on 2026-08-21 (a Mathlib-only challenge
+cannot state them) but stay published in `FaithfulHeadline` and stay audited
+here.  The rest are the legacy Theorem 3.1 / Corollary 6.1 / Weil-core
+declarations, kept because they are the historical audit surface.
 -/
 module
 
 public import V14Solution
+public import V14Formalization.FaithfulHeadline
 public import V14Formalization.V14D12FixedPointExclusionComplex
 public import V14Formalization.FaithfulHeadlineOverField
 public import V14Formalization.D12SigmaMinusDescent
@@ -18,10 +22,14 @@ public import V14Formalization.WeilRep
 public import V14Formalization.GeometricFanoV14
 public import V14Formalization.IntrinsicV14FieldHeadline
 
--- The three Comparator theorems.
-#print axioms V14Formalization.Comparator.noEquivariantRationalMap_projectiveSpaceOfRep
-#print axioms V14Formalization.Comparator.noEquivariantRationalMap_from_ambient
-#print axioms V14Formalization.Comparator.noEquivariantRationalMap_projectiveGVariety
+-- The Comparator theorem, exactly as `comparator.json` names it.
+#print axioms V14Formalization.IntrinsicV14Field.noEquivariantRationalMap_intrinsicV14
+
+-- The three `V14SchemeModel.k`-specific theorems, formerly the Comparator
+-- surface, still published and still audited.
+#print axioms V14Formalization.SchemeGeometry.noEquivariantRationalMap_projectiveSpaceOfRep
+#print axioms V14Formalization.SchemeGeometry.noEquivariantRationalMap_from_ambient
+#print axioms V14Formalization.SchemeGeometry.noEquivariantRationalMap_projectiveGVariety
 
 -- Hypothesis (b) over an arbitrary field, and over the complex numbers.
 #print axioms V14Formalization.D12CertificateK.certificateOver

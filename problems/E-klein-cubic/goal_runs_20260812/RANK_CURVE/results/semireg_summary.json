@@ -1,0 +1,8 @@
+{
+ "331": {
+  "P3": 1380,
+  "largest_independent_subset": 8000,
+  "seconds": 1993.9871051311493,
+  "verdict": "UNFALSIFIED_AT_SCALE"
+ }
+}

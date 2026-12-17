@@ -2,12 +2,55 @@
   "challenge_module": "V14Challenge",
   "solution_module": "V14Solution",
   "theorem_names": [
-    "V14Formalization.Comparator.noEquivariantRationalMap_intrinsicV14"
+    "SymmetricAlgebra.GradedAlgebra.ι_apply",
+    "SymmetricAlgebra.map_mem_grade",
+    "V14Formalization.GradedQuotient.coeAddMonoidHom_bijective",
+    "V14Formalization.GradedQuotient.mem_grading",
+    "V14Formalization.GradedQuotient.mk_mem_grading",
+    "V14Formalization.IntrinsicQuadrics.quadrics_mem_grade_two",
+    "V14Formalization.IntrinsicV14.irrelevant_le_quotMap",
+    "V14Formalization.IntrinsicV14.pluckerIdeal_map_le'",
+    "V14Formalization.IntrinsicV14.repHom_mul",
+    "V14Formalization.IntrinsicV14.repHom_one",
+    "V14Formalization.IntrinsicV14.repInvComp",
+    "V14Formalization.IntrinsicV14Field.coversM",
+    "V14Formalization.IntrinsicV14Field.noEquivariantRationalMap_intrinsicV14",
+    "V14Formalization.SchemeGeometry.irrelevant_le_dualGradedMap",
+    "V14Formalization.SchemeGeometry.projRepHom_mul",
+    "V14Formalization.SchemeGeometry.projRepHom_one",
+    "V14Formalization.SchemeGeometry.rep_inv_comp",
+    "V14Formalization.WeilLambda2.ambientAct_mem",
+    "V14Formalization.WeilLambda2.instFiniteDimensionalLambda2U",
+    "V14Formalization.WeilLambda2.weilLambda2Hom_ker_center",
+    "V14Formalization.WeilLambda2.weilLambda2_mul",
+    "V14Formalization.WeilRepSL2.ea_ne_zero_of_ec_zero",
+    "V14Formalization.WeilRepSL2.weilFun_preserves_even",
+    "V14Formalization.IntrinsicV14.schemeMap_isOver",
+    "V14Formalization.SchemeGeometry.projMapDual_isOver",
+    "V14Formalization.SchemeGeometry.projectiveSpaceOfRep_irreducibleSpace",
+    "V14Formalization.WeilLambda2.instFactPrimeOfNatNat_v14Formalization",
+    "V14Formalization.WeilRep.instFactPrimeOfNatNat_v14Formalization",
+    "V14Formalization.WeilRep.instNeZeroNatOfNat_v14Formalization",
+    "V14Formalization.WeilRepSL2.instFactPrimeOfNatNat_v14Formalization"
   ],
   "permitted_axioms": [
     "propext",
     "Quot.sound",
     "Classical.choice"
   ],
-  "enable_nanoda": true
+  "enable_nanoda": true,
+  "definition_names": [
+    "SymmetricAlgebra.gradedMap",
+    "V14Formalization.GradedQuotient.gradedAlgebraQuotient",
+    "V14Formalization.GradedQuotient.mapQuot",
+    "V14Formalization.GradedQuotient.mkGraded",
+    "V14Formalization.IntrinsicV14Field.repM",
+    "V14Formalization.WeilHom.weilUHom",
+    "V14Formalization.WeilLambda2.weilLambda2Hom",
+    "V14Formalization.WeilRep.EvenSub",
+    "V14Formalization.WeilRep.Sfull",
+    "V14Formalization.WeilRep.Tfull_b",
+    "V14Formalization.WeilRepSL2.Dfull",
+    "V14Formalization.WeilRepSL2.weilU"
+  ]
 }

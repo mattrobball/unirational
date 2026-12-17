@@ -1,0 +1,55 @@
+{
+ "HF3": 10500280,
+ "I_3d": 17391,
+ "K": 397,
+ "N3": 10507399,
+ "P3": 7119,
+ "P3_is_lower_bound": false,
+ "cell_dim": 397,
+ "cell_source": "LANDING_SWEEP layer0+flip",
+ "d": 42,
+ "deficit_vs_I": 10272,
+ "dim_M": 1255,
+ "extra_added_total": 0,
+ "extra_batches": [
+  {
+   "added": 0,
+   "batch": 0,
+   "rank_after": 7119,
+   "rank_before": 7119,
+   "size": 600
+  },
+  {
+   "added": 0,
+   "batch": 1,
+   "rank_after": 7119,
+   "rank_before": 7119,
+   "size": 600
+  }
+ ],
+ "hit_func_ceiling": false,
+ "mode": "inv_eval_matrix_batch",
+ "n_func": 9000,
+ "npts_c_tested": 10200,
+ "p": 331,
+ "qr_cut": {
+  "expect_alive": 396,
+  "is_qr": true,
+  "n_points": 60,
+  "new_dim": 396,
+  "rank": 1
+ },
+ "qr_cut_p3": {
+  "K": 396,
+  "P3": 7108,
+  "n_func": 9000,
+  "saturated": true,
+  "seconds": 2894.6426479816437
+ },
+ "ratio_P3_over_I": 0.40934966361911335,
+ "rss_gb": 4.984799232,
+ "saturated": true,
+ "seconds": 3054.052891254425,
+ "seconds_total": 6133.939966917038,
+ "tag": "sweep_postflip"
+}

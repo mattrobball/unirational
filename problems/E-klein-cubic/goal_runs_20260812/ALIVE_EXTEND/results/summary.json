@@ -1,0 +1,233 @@
+{
+ "alive": [
+  {
+   "c11_rank": 0,
+   "class": "QR",
+   "d": 34,
+   "d_mod_11": 1,
+   "fin_imp": true,
+   "fin_rank": 0,
+   "flip_rank": null,
+   "raw": 0,
+   "window": 0
+  },
+  {
+   "c11_rank": 0,
+   "class": "NQR",
+   "d": 35,
+   "d_mod_11": 2,
+   "fin_imp": true,
+   "fin_rank": 39,
+   "flip_rank": 2,
+   "raw": 39,
+   "window": 39
+  },
+  {
+   "c11_rank": 1,
+   "class": "QR",
+   "d": 36,
+   "d_mod_11": 3,
+   "fin_imp": true,
+   "fin_rank": 62,
+   "flip_rank": null,
+   "raw": 63,
+   "window": 62
+  },
+  {
+   "c11_rank": 1,
+   "class": "QR",
+   "d": 37,
+   "d_mod_11": 4,
+   "fin_imp": false,
+   "fin_rank": 54,
+   "flip_rank": 2,
+   "raw": 121,
+   "window": 120
+  },
+  {
+   "c11_rank": 1,
+   "class": "QR",
+   "d": 38,
+   "d_mod_11": 5,
+   "fin_imp": false,
+   "fin_rank": 114,
+   "flip_rank": null,
+   "raw": 151,
+   "window": 150
+  },
+  {
+   "c11_rank": 0,
+   "class": "NQR",
+   "d": 39,
+   "d_mod_11": 6,
+   "fin_imp": false,
+   "fin_rank": 57,
+   "flip_rank": 2,
+   "raw": 218,
+   "window": 218
+  },
+  {
+   "c11_rank": 0,
+   "class": "NQR",
+   "d": 40,
+   "d_mod_11": 7,
+   "fin_imp": false,
+   "fin_rank": 122,
+   "flip_rank": null,
+   "raw": 261,
+   "window": 261
+  },
+  {
+   "c11_rank": 0,
+   "class": "NQR",
+   "d": 41,
+   "d_mod_11": 8,
+   "fin_imp": false,
+   "fin_rank": 61,
+   "flip_rank": 2,
+   "raw": 343,
+   "window": 343
+  },
+  {
+   "c11_rank": 1,
+   "class": "QR",
+   "d": 42,
+   "d_mod_11": 9,
+   "fin_imp": false,
+   "fin_rank": 130,
+   "flip_rank": null,
+   "raw": 397,
+   "window": 396
+  },
+  {
+   "c11_rank": 0,
+   "class": "NQR",
+   "d": 43,
+   "d_mod_11": 10,
+   "fin_imp": false,
+   "fin_rank": 65,
+   "flip_rank": 2,
+   "raw": 495,
+   "window": 495
+  },
+  {
+   "c11_rank": 0,
+   "class": "NQR",
+   "d": 44,
+   "d_mod_11": 0,
+   "fin_imp": false,
+   "fin_rank": 138,
+   "flip_rank": null,
+   "raw": 562,
+   "window": 562
+  },
+  {
+   "c11_rank": 1,
+   "class": "QR",
+   "d": 45,
+   "d_mod_11": 1,
+   "fin_imp": false,
+   "fin_rank": 68,
+   "flip_rank": 2,
+   "raw": 671,
+   "window": 670
+  },
+  {
+   "c11_rank": 0,
+   "class": "NQR",
+   "d": 46,
+   "d_mod_11": 2,
+   "fin_imp": false,
+   "fin_rank": 146,
+   "flip_rank": null,
+   "raw": 758,
+   "window": 758
+  },
+  {
+   "c11_rank": 1,
+   "class": "QR",
+   "d": 47,
+   "d_mod_11": 3,
+   "fin_imp": false,
+   "fin_rank": 72,
+   "flip_rank": 2,
+   "raw": 886,
+   "window": 885
+  },
+  {
+   "c11_rank": 1,
+   "class": "QR",
+   "d": 48,
+   "d_mod_11": 4,
+   "fin_imp": false,
+   "fin_rank": 154,
+   "flip_rank": null,
+   "raw": 985,
+   "window": 984
+  },
+  {
+   "c11_rank": 1,
+   "class": "QR",
+   "d": 49,
+   "d_mod_11": 5,
+   "fin_imp": false,
+   "fin_rank": 76,
+   "flip_rank": 2,
+   "raw": 1135,
+   "window": 1134
+  },
+  {
+   "c11_rank": 0,
+   "class": "NQR",
+   "d": 50,
+   "d_mod_11": 6,
+   "fin_imp": false,
+   "fin_rank": 162,
+   "flip_rank": null,
+   "raw": 1249,
+   "window": 1249
+  }
+ ],
+ "alive_table_34_50": [
+  0,
+  39,
+  62,
+  120,
+  150,
+  218,
+  261,
+  343,
+  396,
+  495,
+  562,
+  670,
+  758,
+  885,
+  984,
+  1134,
+  1249
+ ],
+ "anchors_ok": true,
+ "any_flagged_zero": false,
+ "headline": "Problem E remains OPEN; this packet excludes no degree.",
+ "primes": [
+  331,
+  661
+ ],
+ "range": [
+  34,
+  50
+ ],
+ "sealed_window_34_42": [
+  0,
+  39,
+  62,
+  120,
+  150,
+  218,
+  261,
+  343,
+  396
+ ],
+ "two_prime_agree": true
+}

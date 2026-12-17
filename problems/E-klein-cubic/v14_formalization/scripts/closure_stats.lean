@@ -33,7 +33,7 @@ open Lean
 sync with `scripts/closure_project_decls.lean`'s `defaultTargets`; measuring a
 different root measures a different closure. -/
 def roots : Array Name :=
-  #[`V14Formalization.Comparator.noEquivariantRationalMap_projectiveSpaceOfRep]
+  #[`V14Formalization.IntrinsicV14Field.noEquivariantRationalMap_intrinsicV14]
 
 /-- Strip trailing digits and `_`-separated index groups so that
 `D12PieceAASplitRow7` and `D12PieceAASplitEntry7_9` fold into one family. -/

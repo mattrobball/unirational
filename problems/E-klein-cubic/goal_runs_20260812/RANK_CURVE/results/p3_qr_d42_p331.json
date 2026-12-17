@@ -1,0 +1,37 @@
+{
+ "HF3": 10421288,
+ "I_3d": 17391,
+ "K": 396,
+ "N3": 10428396,
+ "P3": 7108,
+ "P3_is_lower_bound": false,
+ "d": 42,
+ "deficit_vs_I": 10283,
+ "extra_added_total": 0,
+ "extra_batches": [
+  {
+   "added": 0,
+   "batch": 0,
+   "rank_after": 7108,
+   "rank_before": 7108,
+   "size": 600
+  },
+  {
+   "added": 0,
+   "batch": 1,
+   "rank_after": 7108,
+   "rank_before": 7108,
+   "size": 600
+  }
+ ],
+ "hit_func_ceiling": false,
+ "mode": "inv_eval_matrix_batch",
+ "n_func": 9000,
+ "npts_c_tested": 10200,
+ "p": 331,
+ "ratio_P3_over_I": 0.4087171525501696,
+ "rss_gb": 5.715591168,
+ "saturated": true,
+ "seconds": 2894.6426479816437,
+ "tag": "qr_cut"
+}

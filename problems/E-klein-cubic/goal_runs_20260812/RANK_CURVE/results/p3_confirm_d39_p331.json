@@ -1,0 +1,31 @@
+{
+ "HF3": 1698848,
+ "I_3d": 13026,
+ "K": 216,
+ "N3": 1703016,
+ "P3": 4168,
+ "P3_is_lower_bound": false,
+ "cell_source": "saved npy",
+ "d": 39,
+ "deficit_vs_I": 8858,
+ "extra_added_total": 0,
+ "extra_batches": [
+  {
+   "added": 0,
+   "batch": 0,
+   "rank_after": 4168,
+   "rank_before": 4168,
+   "size": 400
+  }
+ ],
+ "hit_func_ceiling": false,
+ "mode": "inv_eval_matrix_batch",
+ "n_func": 5500,
+ "npts_c_tested": 5900,
+ "p": 331,
+ "ratio_P3_over_I": 0.31997543374788884,
+ "rss_gb": 2.112831488,
+ "saturated": true,
+ "seconds": 755.8675467967987,
+ "tag": "confirm_from_npy"
+}

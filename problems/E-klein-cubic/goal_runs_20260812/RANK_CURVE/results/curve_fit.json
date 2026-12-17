@@ -1,0 +1,145 @@
+{
+ "curve": [
+  {
+   "HF3": 7759,
+   "I_3d": 8555,
+   "K": 37,
+   "N3": 9139,
+   "P3": 1380,
+   "P3_over_I": 0.16130917592051433,
+   "d": 35,
+   "deficit": 7175,
+   "saturated": true,
+   "source": "LANDING_INVARIANT_SIDE sealed"
+  },
+  {
+   "HF3": 41830,
+   "I_3d": 9545,
+   "K": 63,
+   "N3": 43680,
+   "P3": 1850,
+   "P3_over_I": 0.19381875327396542,
+   "d": 36,
+   "deficit": 7695,
+   "saturated": true,
+   "source": "LANDING_INVARIANT_SIDE sealed"
+  },
+  {
+   "HF3": 285338,
+   "I_3d": 10614,
+   "K": 119,
+   "N3": 287980,
+   "P3": 2642,
+   "P3_over_I": 0.24891652534388545,
+   "d": 37,
+   "deficit": 7972,
+   "saturated": true,
+   "source": "LANDING_INVARIANT_SIDE sealed"
+  },
+  {
+   "HF3": 581991,
+   "I_3d": 11776,
+   "K": 151,
+   "N3": 585276,
+   "P3": 3285,
+   "P3_over_I": 0.27895720108695654,
+   "d": 38,
+   "deficit": 8491,
+   "saturated": true,
+   "source": "LANDING_INVARIANT_SIDE sealed"
+  },
+  {
+   "HF3": 1698848,
+   "I_3d": 13026,
+   "K": 216,
+   "N3": 1703016,
+   "P3": 4168,
+   "P3_over_I": 0.31997543374788884,
+   "d": 39,
+   "deficit": 8858,
+   "saturated": true,
+   "source": "this packet"
+  },
+  {
+   "HF3": 2992386,
+   "I_3d": 14379,
+   "K": 261,
+   "N3": 2997411,
+   "P3": 5025,
+   "P3_over_I": 0.34946797412893804,
+   "d": 40,
+   "deficit": 9354,
+   "saturated": true,
+   "source": "this packet"
+  },
+  {
+   "HF3": 6660732,
+   "I_3d": 15828,
+   "K": 341,
+   "N3": 6666891,
+   "P3": 6159,
+   "P3_over_I": 0.38912054586808187,
+   "d": 41,
+   "deficit": 9669,
+   "saturated": true,
+   "source": "this packet"
+  },
+  {
+   "HF3": 10500280,
+   "I_3d": 17391,
+   "K": 397,
+   "N3": 10507399,
+   "P3": 7119,
+   "P3_over_I": 0.40934966361911335,
+   "d": 42,
+   "deficit": 10272,
+   "saturated": true,
+   "source": "this packet"
+  }
+ ],
+ "deficit_first_differences": [
+  520,
+  277,
+  519,
+  367,
+  496,
+  315,
+  603
+ ],
+ "even_quadratic": null,
+ "first_differences": [
+  470,
+  792,
+  643,
+  883,
+  857,
+  1134,
+  960
+ ],
+ "headline": "OBSERVATION only \u2014 no closed form is claimed as a theorem",
+ "integer_poly_through_all": {
+  "deg_1": null,
+  "deg_2": null,
+  "deg_3": null,
+  "deg_4": null
+ },
+ "molien_combo_hits": [],
+ "molien_source": "/Users/worker/unirational/problems/E-klein-cubic/goal_runs_20260812/LANDING_KERNEL_STRUCTURE/results/molien_ext.json",
+ "note": "A unique interpolating polynomial of degree < n through n points is not evidence of a law. A hit is reported only if it holds at every computed degree in this packet. Molien combinations are a finite scan, not an exhaustive classification.",
+ "odd_quadratic": null,
+ "second_differences": [
+  322,
+  -149,
+  240,
+  -26,
+  277,
+  -174
+ ],
+ "third_differences": [
+  -471,
+  389,
+  -266,
+  303,
+  -451
+ ]
+}

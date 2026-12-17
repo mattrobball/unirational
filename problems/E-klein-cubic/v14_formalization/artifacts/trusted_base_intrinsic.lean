@@ -8,7 +8,7 @@ Target: `V14Formalization.IntrinsicHeadline.noEquivariantRationalMap_intrinsicV1
 
 Boundary: V14Formalization, BConicBundleMultisections
 
-145 declarations from 18 modules, inlined in dependency order with every proof replaced by `sorry`. Imports above are outside the boundary and are trusted as given.
+143 declarations from 20 modules, inlined in dependency order with every proof replaced by `sorry`. Imports above are outside the boundary and are trusted as given.
 -/
 
 universe u v w
@@ -211,6 +211,122 @@ end WeilHom
 end V14Formalization
 
 
+-- ═══ CentralizerD12 ═══
+
+open scoped MatrixGroups
+open Matrix Matrix.SpecialLinearGroup
+noncomputable section
+namespace V14Formalization
+namespace CentralizerN
+
+@[expose] public instance fact_prime_eleven' : Fact (Nat.Prime 11)  := sorry
+
+public abbrev F := ZMod 11
+
+public abbrev PSL2F11 := PSL(2, F)
+
+@[expose] public def Circle1 := { p : F × F // p.1 ^ 2 + p.2 ^ 2 = 1 }
+
+@[expose] public instance : Fintype Circle1 :=
+  Fintype.subtype ((Finset.univ : Finset (F × F)).filter fun p => p.1 ^ 2 + p.2 ^ 2 = 1)
+    (by intro; simp)
+
+@[expose] public instance : Fintype PSL2F11 := QuotientGroup.fintype _
+
+end CentralizerN
+end V14Formalization
+
+
+-- ═══ WeilLambda2 ═══
+
+open scoped BigOperators LinearAlgebra.Projectivization MatrixGroups
+open Matrix Matrix.SpecialLinearGroup exteriorPower Module
+noncomputable section
+namespace V14Formalization
+namespace WeilLambda2
+open V14Formalization.WeilRep (HasCycl11)
+
+/-- The finite field the group is defined over. -/
+public abbrev F := ZMod 11
+
+/-- `SL₂(𝔽₁₁)`. -/
+public abbrev SLG := SpecialLinearGroup (Fin 2) F
+
+/-- `PSL₂(𝔽₁₁)`. -/
+public abbrev PSL2F11 : Type := PSL(2, F)
+
+@[expose] public instance : Group PSL2F11 := inferInstance
+
+variable (E : Type) [Field E] [CharZero E] [HasCycl11 E]
+
+/-- The exterior square of the even Weil module. -/
+public abbrev Lambda2U : Type := ↥(⋀[E]^2 (WeilRep.U E))
+
+@[expose] public instance : AddCommGroup (Lambda2U E) := inferInstance
+
+@[expose] public instance : Module E (Lambda2U E) := inferInstance
+
+@[expose] public instance : FiniteDimensional E (Lambda2U E)  := sorry
+
+/-- `⋀²` of the even Weil representation of `SL₂(𝔽₁₁)`. -/
+@[expose] public def weilLambda2 (g : SLG) : Lambda2U E →ₗ[E] Lambda2U E :=
+  exteriorPower.map 2 (WeilHom.weilUHom g)
+
+public theorem weilLambda2_one : weilLambda2 E 1 = LinearMap.id  := sorry
+
+public theorem weilLambda2_mul (g h : SLG) :
+    weilLambda2 E (g * h) = weilLambda2 E g ∘ₗ weilLambda2 E h  := sorry
+
+/-- `⋀²` of the Weil representation, as a monoid homomorphism. -/
+@[expose] public def weilLambda2Hom : SLG →* (Lambda2U E →ₗ[E] Lambda2U E) where
+  toFun := weilLambda2 E
+  map_one' := sorry
+  map_mul' := sorry
+
+public theorem weilLambda2Hom_ker_center :
+    Subgroup.center SLG ≤ (weilLambda2Hom E).ker  := sorry
+
+/-- **The `PSL₂(𝔽₁₁)`-action on `⋀²U`.**  The centre of `SL₂` acts by `±id` on
+`U`, hence trivially on `⋀²U`, so the action descends. -/
+@[expose] public def pslLambda2Hom : PSL2F11 →* (Lambda2U E →ₗ[E] Lambda2U E) :=
+  QuotientGroup.lift (N := Subgroup.center SLG) (weilLambda2Hom E)
+    (weilLambda2Hom_ker_center E)
+
+/-- The ambient action of `PSL₂(𝔽₁₁)` on `⋀²U`. -/
+@[expose] public def ambientAct (g : PSL2F11) : Lambda2U E →ₗ[E] Lambda2U E :=
+  pslLambda2Hom E g
+
+/-- Character values of the irreducible `10′` of `PSL₂(𝔽₁₁)`, determined by
+element order: `1A↦10, 2A↦2, 3A↦1, 5A/5B↦0, 6A↦-1, 11A/11B↦-1`.  All six values
+are rational integers, so this definition is the same over every field. -/
+@[expose] public noncomputable def chi10' (g : PSL2F11) : E :=
+  let n := orderOf g
+  if n = 1 then 10
+  else if n = 2 then 2
+  else if n = 3 then 1
+  else if n = 5 then 0
+  else if n = 6 then -1
+  else if n = 11 then -1
+  else 0
+
+/-- The isotypic projector onto the `10′` summand of `⋀²U`:
+`π = (10/|G|) ∑_g χ₁₀'(g) · ρ(g)`, with `|G| = 660`. -/
+@[expose] public noncomputable def projectorM : Module.End E (Lambda2U E) :=
+  (10 * (660 : E)⁻¹) •
+    ∑ g : PSL2F11, chi10' E g • (ambientAct E g : Module.End E (Lambda2U E))
+
+/-- **The `10′` summand `M ⊆ ⋀²U`.** -/
+@[expose] public noncomputable def Msub : Submodule E (Lambda2U E) :=
+  LinearMap.range (projectorM E)
+
+/-- `M` is stable under the ambient action. -/
+public theorem ambientAct_mem (g : PSL2F11) {v : Lambda2U E} (hv : v ∈ Msub E) :
+    ambientAct E g v ∈ Msub E  := sorry
+
+end WeilLambda2
+end V14Formalization
+
+
 -- ═══ Definitions ═══
 
 noncomputable section
@@ -236,42 +352,7 @@ namespace GeometricFanoCarrier
 
 public abbrev k := WeilRep.K
 
-public abbrev F := ZMod 11
-
-public abbrev SLG := SpecialLinearGroup (Fin 2) F
-
-public abbrev PSL2F11 : Type := PSL(2, F)
-
-public abbrev U := WeilRep.U k
-
-@[expose] public instance : Group PSL2F11 := inferInstance
-
-public abbrev Lambda2U : Type := ↥(⋀[k]^2 U)
-
-@[expose] public instance : AddCommGroup Lambda2U := inferInstance
-
-@[expose] public instance : Module k Lambda2U := inferInstance
-
-@[expose] public instance : FiniteDimensional k Lambda2U  := sorry
-
-@[expose] public def weilLambda2 (g : SLG) : Lambda2U →ₗ[k] Lambda2U :=
-  exteriorPower.map 2 (WeilHom.weilUHom g)
-
-public theorem weilLambda2_one : weilLambda2 1 = LinearMap.id  := sorry
-
-public theorem weilLambda2_mul (g h : SLG) :
-    weilLambda2 (g * h) = weilLambda2 g ∘ₗ weilLambda2 h  := sorry
-
-@[expose] public def weilLambda2Hom : SLG →* (Lambda2U →ₗ[k] Lambda2U) where
-  toFun := weilLambda2
-  map_one' := sorry
-  map_mul' := sorry
-
-public theorem weilLambda2Hom_ker_center :
-    Subgroup.center SLG ≤ weilLambda2Hom.ker  := sorry
-
-@[expose] public def pslLambda2Hom : PSL2F11 →* (Lambda2U →ₗ[k] Lambda2U) :=
-  QuotientGroup.lift (N := Subgroup.center SLG) weilLambda2Hom weilLambda2Hom_ker_center
+public abbrev PSL2F11 : Type := WeilLambda2.PSL2F11
 
 end GeometricFanoCarrier
 end V14Formalization
@@ -305,6 +386,21 @@ morphism preserves the structure map. -/
       map_mul' := fun g h ↦ by
         apply Over.OverMorphism.ext
         simp }
+
+/-- Package a `G`-action on a scheme over `S` directly from an endomorphism
+family: `f 1 = 𝟙`, the `End`-monoid law `f (a * b) = f b ≫ f a`, and
+compatibility of each `f g` with the structure morphism.  The
+`Action Scheme G` literal and the `Over` transport that every construction
+used to repeat are packaged here once. -/
+@[expose] public noncomputable def actionOverOfHoms
+    {S : Scheme.{u}} {G : Type v} [Group G]
+    (X : Scheme.{u}) [X.Over S] (f : G → (X ⟶ X))
+    (h1 : f 1 = 𝟙 X) (hmul : ∀ a b : G, f (a * b) = f b ≫ f a)
+    (hover : ∀ g : G, (f g).IsOver S) :
+    Action (Over S) G :=
+  actionOverOfIsOver
+    { V := X, ρ := { toFun := f, map_one' := h1, map_mul' := hmul } }
+    hover
 
 /-- Precompose a rational map by one automorphism from a group action. -/
 @[expose] public noncomputable def actionPrecomp {S : Scheme.{u}} {G : Type v} [Group G]
@@ -476,7 +572,6 @@ variable (I : HomogeneousIdeal 𝒜) (J : HomogeneousIdeal ℬ)
       exact hf (Ideal.mem_map_of_mem _ ha))
   map_mem := sorry
 
-variable {C : Type*} [CommRing C] [Algebra R C] {𝒞 : ι → Submodule R C} [GradedAlgebra 𝒞]
 end GradedQuotient
 end V14Formalization
 
@@ -642,24 +737,12 @@ public theorem rep_inv_comp (ρ : Representation k G V) (g : G) :
 public theorem projRepHom_mul (ρ : Representation k G V) (a b : G) :
     projRepHom ρ (a * b) = projRepHom ρ b ≫ projRepHom ρ a  := sorry
 
-/-- `ℙ(V)` with its `G`-action, in `Scheme`. -/
-@[expose] public def projectiveActionOfRep (ρ : Representation k G V) : Action Scheme G where
-  V := projectiveSpaceOfModule k V
-  ρ :=
-    { toFun := projRepHom ρ
-      map_one' := projRepHom_one ρ
-      map_mul' := projRepHom_mul ρ }
-
 /-- `ℙ(V)` with its `G`-action, as a scheme over `Spec k`.  This is the
 coordinate-free replacement for `ambientProjectiveActionOver`. -/
 @[expose] public def projectiveActionOverOfRep (ρ : Representation k G V) :
-    Action (Over (Spec (.of k))) G := by
-  letI : (projectiveActionOfRep ρ).V.Over (Spec (.of k)) := by
-    change (projectiveSpaceOfModule k V).Over (Spec (.of k))
-    infer_instance
-  exact actionOverOfIsOver (projectiveActionOfRep ρ) fun g ↦ by
-    change (projRepHom ρ g).IsOver (Spec (.of k))
-    exact projMapDual_isOver _ _ _
+    Action (Over (Spec (.of k))) G :=
+  actionOverOfHoms (projectiveSpaceOfModule k V) (projRepHom ρ)
+    (projRepHom_one ρ) (projRepHom_mul ρ) (fun _ ↦ projMapDual_isOver _ _ _)
 
 /-- `ℙ(V) = Proj (Sym (Module.Dual k V))` for a faithful representation `R`,
 carrying the `G`-action it inherits by functoriality.  No basis and no system
@@ -763,29 +846,57 @@ public theorem repHom_mul (ρ : Representation k G M)
     repHom k U incl ρ hcov (a * b)
       = repHom k U incl ρ hcov b ≫ repHom k U incl ρ hcov a  := sorry
 
-/-- **`V₁₄` with its `G`-action**, in `Scheme`. -/
-@[expose] public def action (ρ : Representation k G M)
-    (hcov : ∀ g : G, Covers k U incl (ρ g)) :
-    Action Scheme.{u} G where
-  V := scheme k U incl
-  ρ :=
-    { toFun := repHom k U incl ρ hcov
-      map_one' := repHom_one k U incl ρ hcov
-      map_mul' := repHom_mul k U incl ρ hcov }
-
 /-- **`V₁₄` with its `G`-action, as a scheme over `Spec k`.**  This is the
 coordinate-free replacement for `V14SchemeModel.actionOver`. -/
 @[expose] public def actionOver (ρ : Representation k G M)
     (hcov : ∀ g : G, Covers k U incl (ρ g)) :
-    Action (Over (Spec (.of k))) G := by
-  letI : (action k U incl ρ hcov).V.Over (Spec (.of k)) := by
-    change (scheme k U incl).Over (Spec (.of k))
-    infer_instance
-  exact SchemeGeometry.actionOverOfIsOver (action k U incl ρ hcov) fun g ↦ by
-    change (repHom k U incl ρ hcov g).IsOver (Spec (.of k))
-    exact schemeMap_isOver _ _ _ _ _ _ _
+    Action (Over (Spec (.of k))) G :=
+  SchemeGeometry.actionOverOfHoms (scheme k U incl) (repHom k U incl ρ hcov)
+    (repHom_one k U incl ρ hcov) (repHom_mul k U incl ρ hcov)
+    (fun _ ↦ schemeMap_isOver _ _ _ _ _ _ _)
 
 end IntrinsicV14
+end V14Formalization
+
+
+-- ═══ IntrinsicV14Field ═══
+
+noncomputable section
+open CategoryTheory
+open scoped AlgebraicGeometry
+namespace V14Formalization
+namespace IntrinsicV14Field
+open AlgebraicGeometry Module
+open V14Formalization.WeilLambda2
+open V14Formalization.WeilRep (HasCycl11)
+variable (F : Type) [Field F] [CharZero F] [HasCycl11 F]
+
+/-- The inclusion of the `10′` summand `M ⊆ ⋀²U`. -/
+@[expose] public def inclM : ↥(Msub F) →ₗ[F] Lambda2U F := (Msub F).subtype
+
+/-- The `PSL(2,11)`-representation on the `10′` summand. -/
+@[expose] public def repM : Representation F PSL2F11 ↥(Msub F) where
+  toFun g := LinearMap.restrict (ambientAct F g) fun v hv => ambientAct_mem F g hv
+  map_one' := sorry
+  map_mul' := sorry
+
+/-- Every element of `PSL(2,11)` acts on `M` through the exterior square of an
+endomorphism of `U`: lift it to `SL(2,11)`, where the Weil representation
+lives.  The lift is not unique — the two lifts differ by `−I` — which is why
+`Covers` is existential. -/
+public theorem coversM (g : PSL2F11) :
+    IntrinsicV14.Covers F (WeilRep.U F) (inclM F) (repM F g)  := sorry
+
+/-- **The intrinsic `V₁₄` of the even Weil representation, over `Spec F`.**
+
+`Proj (Sym (M*) ⧸ I)` with `I` generated by the `⋀⁴`-components of
+`ω ↦ ω ∧ ω`, carrying its `PSL(2,11)`-action by functoriality of `Proj`.  No
+basis of `U`, no basis of `M`, no matrix and no Plücker coordinate enters the
+definition, and no field other than `F`. -/
+@[expose] public def intrinsicV14 : Action (Over (Spec (.of F))) PSL2F11 :=
+  IntrinsicV14.actionOver F (WeilRep.U F) (inclM F) (repM F) (coversM F)
+
+end IntrinsicV14Field
 end V14Formalization
 
 
@@ -808,32 +919,6 @@ end SchemeGeometry
 end V14Formalization
 
 
--- ═══ CentralizerD12 ═══
-
-open scoped MatrixGroups
-open Matrix Matrix.SpecialLinearGroup
-noncomputable section
-namespace V14Formalization
-namespace CentralizerN
-
-@[expose] public instance fact_prime_eleven' : Fact (Nat.Prime 11)  := sorry
-
-public abbrev F := ZMod 11
-
-public abbrev PSL2F11 := PSL(2, F)
-
-@[expose] public def Circle1 := { p : F × F // p.1 ^ 2 + p.2 ^ 2 = 1 }
-
-@[expose] public instance : Fintype Circle1 :=
-  Fintype.subtype ((Finset.univ : Finset (F × F)).filter fun p => p.1 ^ 2 + p.2 ^ 2 = 1)
-    (by intro; simp)
-
-@[expose] public instance : Fintype PSL2F11 := QuotientGroup.fintype _
-
-end CentralizerN
-end V14Formalization
-
-
 -- ═══ GeometricV14Carrier ═══
 
 open scoped LinearAlgebra.Projectivization MatrixGroups
@@ -850,37 +935,8 @@ public abbrev k := GeometricFanoCarrier.k
 
 public abbrev PSL2F11 := GeometricFanoCarrier.PSL2F11
 
-public abbrev U := GeometricFanoCarrier.U
-
-public abbrev Lambda2U := GeometricFanoCarrier.Lambda2U
-
-@[expose] public def ambientAct (g : PSL2F11) : Lambda2U →ₗ[k] Lambda2U := pslLambda2Hom g
-
 open ExteriorAlgebra
 open ExteriorAlgebra
-
-/-- Character values of the irreducible `10'` of `PSL₂(𝔽₁₁)`, determined by element order.
-    Table: `1A↦10, 2A↦2, 3A↦1, 5A/5B↦0, 6A↦-1, 11A/11B↦-1`. -/
-@[expose] public noncomputable def chi10' (g : PSL2F11) : k :=
-  let n := orderOf g
-  if n = 1 then 10
-  else if n = 2 then 2
-  else if n = 3 then 1
-  else if n = 5 then 0
-  else if n = 6 then -1
-  else if n = 11 then -1
-  else 0
-
-/-- Isotypic projector onto the 10′ summand `M ⊂ Λ²U`.
-    `π = (10/|G|) ∑_g χ₁₀'(g) · ambientAct g`, with `|G| = 660`. -/
-@[expose] public noncomputable def projectorM : Module.End k Lambda2U :=
-  (10 * (660 : k)⁻¹) •
-    ∑ g : PSL2F11, chi10' g • (ambientAct g : Module.End k Lambda2U)
-
-/-- The writeup ambient summand `M = 10'`. -/
-@[expose] public noncomputable def Msub : Submodule k Lambda2U :=
-  LinearMap.range projectorM
-
 open ExteriorAlgebra
 open ConjAct ConjClasses
 end GeometricV14Carrier
@@ -896,29 +952,12 @@ namespace V14Formalization
 namespace IntrinsicHeadline
 open AlgebraicGeometry Module GeometricV14Carrier
 
-/-- The inclusion of the `10′` summand `M ⊆ ⋀²U`. -/
-@[expose] public def inclM : ↥Msub →ₗ[k] Lambda2U := Msub.subtype
-
-public theorem ambientAct_mem (g : PSL2F11) {v : Lambda2U} (hv : v ∈ Msub) :
-    ambientAct g v ∈ Msub  := sorry
-
-/-- The `PSL(2,11)`-representation on the `10′` summand. -/
-@[expose] public def repM : Representation k PSL2F11 ↥Msub where
-  toFun g := LinearMap.restrict (ambientAct g) fun v hv => ambientAct_mem g hv
-  map_one' := sorry
-  map_mul' := sorry
-
-/-- Every element of `PSL(2,11)` acts on `M` through the exterior square of an
-endomorphism of `U`: lift it to `SL(2,11)`, where the Weil representation
-lives. -/
-public theorem coversM (g : PSL2F11) : IntrinsicV14.Covers k U inclM (repM g)  := sorry
-
 /-- **The intrinsic `V₁₄` of the Weil representation, with its
 `PSL(2,11)`-action, over `Spec k`.**  `Proj (Sym (M*) ⧸ I)` with `I` generated
 by the `⋀⁴`-components of `ω ↦ ω ∧ ω`; no basis and no Plücker coordinate
 enters its definition. -/
 @[expose] public def intrinsicV14 : Action (Over (Spec (.of k))) PSL2F11 :=
-  IntrinsicV14.actionOver k U inclM repM coversM
+  IntrinsicV14Field.intrinsicV14 k
 
 /-- **There is no `PSL(2,11)`-equivariant rational map from `ℙ(V)` to the
 intrinsic `V₁₄`.**
